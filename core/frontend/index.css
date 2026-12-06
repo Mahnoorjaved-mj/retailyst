@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
-/* Tailwind scans core/frontend by default. Also scan the apps and shared folders. */
-@source "../../apps/*/frontend";
+/* Tailwind scans core/frontend by default. Also scan the four app folders and shared. */
+@source "../../assortment/frontend";
+@source "../../stock/frontend";
+@source "../../pricing/frontend";
+@source "../../assistant/frontend";
 @source "../../shared/frontend";
 
 @theme {

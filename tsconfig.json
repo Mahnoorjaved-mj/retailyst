@@ -17,11 +17,19 @@
     "paths": {
       "@core/*": ["./core/frontend/*"],
       "@shared/*": ["./shared/frontend/*"],
-      "@assortment/*": ["./apps/assortment/frontend/*"],
-      "@stock/*": ["./apps/stock/frontend/*"],
-      "@pricing/*": ["./apps/pricing/frontend/*"],
-      "@assistant/*": ["./apps/assistant/frontend/*"]
+      "@assortment/*": ["./assortment/frontend/*"],
+      "@stock/*": ["./stock/frontend/*"],
+      "@pricing/*": ["./pricing/frontend/*"],
+      "@assistant/*": ["./assistant/frontend/*"]
     }
   },
-  "include": ["core/frontend", "shared/frontend", "apps/*/frontend", "vitest.setup.ts"]
+  "include": [
+    "core/frontend",
+    "shared/frontend",
+    "assortment/frontend",
+    "stock/frontend",
+    "pricing/frontend",
+    "assistant/frontend",
+    "vitest.setup.ts"
+  ]
 }
