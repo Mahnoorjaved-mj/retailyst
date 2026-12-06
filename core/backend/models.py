@@ -16,6 +16,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     String,
+    Text,
     UniqueConstraint,
     func,
 )
@@ -210,6 +211,54 @@ class WebhookKey(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WebhookEvent(Base):
+    """One request from a POS. Saved first, loaded in the background (ADR 0013)."""
+
+    __tablename__ = "webhook_events"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('queued', 'processing', 'done', 'rejected', 'failed', 'test')",
+            name="status",
+        ),
+        Index("ix_webhook_events_store_id_received_at", "store_id", "received_at"),
+        Index("ix_webhook_events_status", "status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    store_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("stores.id", ondelete="CASCADE"))
+    key_id: Mapped[str] = mapped_column(String(40))
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONType, comment="The request body as sent")
+    bills_count: Mapped[int] = mapped_column(default=0)
+    is_test: Mapped[bool] = mapped_column(default=False)
+    status: Mapped[str] = mapped_column(String(12), default="queued")
+    attempts: Mapped[int] = mapped_column(default=0)
+    accepted: Mapped[int] = mapped_column(default=0)
+    duplicates: Mapped[int] = mapped_column(default=0)
+    rejected: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONType, default=list, comment="Bills that failed the checks, with reasons"
+    )
+    error: Mapped[str | None] = mapped_column(Text, comment="Unexpected error; can be retried")
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class StoreAppState(Base):
+    """Per store and app: are the app's results out of date? (ADR 0014)"""
+
+    __tablename__ = "store_app_state"
+
+    store_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("stores.id", ondelete="CASCADE"), primary_key=True
+    )
+    app_key: Mapped[str] = mapped_column(String(30), primary_key=True)
+    stale: Mapped[bool] = mapped_column(default=True)
+    stale_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    stale_reason: Mapped[str | None] = mapped_column(String(30), comment="upload or webhook")
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class AuditLog(Base):

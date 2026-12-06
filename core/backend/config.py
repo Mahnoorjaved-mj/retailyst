@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # If empty, the webhook is turned off.
     webhook_signing_secret: str | None = None
     webhook_max_age_seconds: int = 300
+    webhook_max_body_bytes: int = 1024 * 1024
+    webhook_rate_per_minute: int = 120  # requests per store per minute
 
     @field_validator("database_url")
     @classmethod
