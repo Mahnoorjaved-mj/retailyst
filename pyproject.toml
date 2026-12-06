@@ -13,6 +13,10 @@ extend-exclude = ["node_modules", "dist", "ml/notebooks"]
 # E/W: style, F: errors, I: import order, B: bug risks, UP: modern Python, SIM: simpler code
 select = ["E", "W", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# Evaluation scripts write Markdown tables; long lines are clearer there.
+"ml/eval/*.py" = ["E501"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["core", "shared", "assortment_app", "stock_app", "pricing_app", "assistant_app"]
 
