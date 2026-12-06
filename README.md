@@ -329,6 +329,8 @@ All values live in `.env` at the repo root. Never commit `.env`.
 | `SMTP_USER` | Email login | your Gmail address | No |
 | `SMTP_PASSWORD` | Email password (Gmail: an app password) | 16-character app password | No |
 | `SMTP_FROM` | Sender shown in emails | `Retailyst <no-reply@example.com>` | No |
+| `WEBHOOK_SIGNING_SECRET` | Master secret for POS webhook keys. Empty = webhook off | a long random string | For the webhook |
+| `WEBHOOK_MAX_AGE_SECONDS` | How old a signed webhook request may be | `300` | No (default `300`) |
 | `VITE_API_URL` | Backend address used by the frontend | `http://localhost:8000` | No (default `http://localhost:8000`) |
 
 Where each value comes from: [INTEGRATIONS.md](INTEGRATIONS.md).

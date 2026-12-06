@@ -124,6 +124,13 @@ Core holds everything the four apps share: login, stores, branches, users, app s
 | Pricing | Sales and products with cost prices |
 | AI Assistant | At least one other app ready |
 
+## POS webhook
+
+- A Store Admin creates a key in **Settings > POS webhook** and gives the Key ID and Secret to the POS company.
+- The POS sends bills to `POST /api/v1/webhooks/pos/sales`, signed with HMAC-SHA256 (details in [api.md](api.md#pos-webhook-phase-3) and [ADR 0013](../../docs/decisions/0013-pos-webhook-hmac.md)).
+- Same checks as uploads. A bill already saved (same store, branch, bill number) is a duplicate and is not saved again.
+- Test it with `tools/pos_simulator.py`.
+
 ## Phase
 
 Built in Phase 1 (setup and login) and Phase 2 (platform and Data Hub). Webhook in Phase 3.

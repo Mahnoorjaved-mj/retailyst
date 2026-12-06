@@ -9,6 +9,7 @@ Purpose: List every external service Retailyst uses, with click-by-click setup s
 | Neon PostgreSQL | Main and test database | Phase 1 (now) | ☐ | `DATABASE_URL`, `TEST_DATABASE_URL` |
 | GitHub Actions | CI checks on every pull request | Phase 1 (now) | ☑ (automatic) | None |
 | Gmail SMTP or Mailtrap | Invite and password reset emails (optional in development) | Phase 2 | ☐ | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `FRONTEND_URL` |
+| POS webhook (our own, no outside service) | Live sales from a store's POS | Phase 3 | ☐ | `WEBHOOK_SIGNING_SECRET`, `WEBHOOK_MAX_AGE_SECONDS` |
 | Google AI Studio (Gemini) | Main LLM for AI Assistant | Phase 5 | ☐ | `GEMINI_API_KEY` |
 | Groq | Fallback LLM for AI Assistant | Phase 5 | ☐ | `GROQ_API_KEY` |
 | Meta WhatsApp Cloud API | Daily brief and alerts on WhatsApp | FYP-2 | ☐ | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` |
@@ -169,3 +170,21 @@ Before going live: set `ENV=production`, set real `CORS_ORIGINS`, and review tok
 ---
 
 **Whenever code needs a new external service or env var, add it here and to .env.example.**
+
+## POS webhook (Phase 3)
+
+No outside account is needed. The webhook is part of Retailyst.
+
+1. Make a long random master secret:
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+2. Put it in `.env` as `WEBHOOK_SIGNING_SECRET=...` and restart the backend. Never commit it.
+3. Log in as a Store Admin. Open **Settings > POS webhook**, type a name and click **Create key**.
+4. Copy the **Key ID** and the **Secret** (shown once) and give them to the company that runs the store's POS, with the endpoint `/api/v1/webhooks/pos/sales`. Signing rules: [ADR 0013](docs/decisions/0013-pos-webhook-hmac.md).
+5. Test without a real POS:
+   ```powershell
+   python tools/pos_simulator.py --key-id <key id> --secret <secret> --bills 20 --resend 3 --bad-signature
+   ```
+
+If `WEBHOOK_SIGNING_SECRET` changes, every key's secret changes. Create new keys afterwards.

@@ -34,10 +34,15 @@ Purpose: Define when the core platform is done and how we check it.
 
 ## Phase 3 – Done when
 
-To be decided in Phase 3. Draft list:
+Core part (webhook):
 
-- [ ] Webhook rejects requests with a wrong HMAC signature.
-- [ ] Sending the same bill twice saves it only once.
+- [x] Webhook rejects a wrong signature, a changed body, an unknown or revoked key and an old timestamp (401).
+- [x] Sending the same bill twice saves it only once and reports it as a duplicate.
+- [x] Bad bills are rejected with the same reasons as file uploads; good bills in the same request are saved.
+- [x] A key only ever writes to its own store; Store Admins create and revoke keys; staff cannot.
+- [x] `tools/pos_simulator.py` sends signed bills, resends duplicates and tests a bad signature.
+
+Assortment part: To be decided when the existing Assortment dashboard is moved in.
 
 ## Evaluation targets
 

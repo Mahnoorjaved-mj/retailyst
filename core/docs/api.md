@@ -99,6 +99,51 @@ Each app has `GET /{app}/ping`. It uses the access check (store active → app o
 | 409 | Duplicate (email, branch code) or wrong state |
 | 422 | Invalid input |
 
-## Planned endpoints
+## POS webhook (Phase 3)
 
-- POS sales webhook with HMAC: Phase 3.
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | `/store/webhook-keys` | Store admin | Keys of the store (no secrets) |
+| POST | `/store/webhook-keys` | Store admin | `{label}` → key with `key_id`, `secret` (shown once) and `endpoint`. 503 if the server has no `WEBHOOK_SIGNING_SECRET` |
+| POST | `/store/webhook-keys/{id}/revoke` | Store admin | The key stops working at once |
+| POST | `/webhooks/pos/sales` | POS (signed) | Send 1–500 bills. No user token: signed with HMAC (below) |
+
+### Sending sales
+
+Headers:
+
+```
+X-Retailyst-Key: whk_...
+X-Retailyst-Timestamp: 1765000000
+X-Retailyst-Signature: sha256=<hex of HMAC-SHA256(secret, "<timestamp>.<raw body>")>
+```
+
+Body:
+
+```json
+{
+  "bills": [
+    {
+      "branch_code": "BR01",
+      "bill_no": "BR01-000123",
+      "sold_at": "2026-12-06T14:30:00+05:00",
+      "is_refund": false,
+      "lines": [
+        {"sku": "SKU-00001", "product": "Nestle Milk Pak 1L", "qty": 2, "unit_price": 280.0, "discount": 0}
+      ]
+    }
+  ]
+}
+```
+
+Reply `200`: `{"received": 1, "accepted": 1, "duplicates": 0, "rejected": []}`. A bill sent again is counted in `duplicates` and not saved twice. Rejected bills list their reasons (same checks as file uploads).
+
+| Code | When |
+|------|------|
+| 401 | Missing headers, unknown or revoked key, wrong signature, timestamp more than 5 minutes off |
+| 403 | Store suspended |
+| 413 | Body over 2 MB |
+| 422 | Wrong JSON shape |
+| 503 | `WEBHOOK_SIGNING_SECRET` not set on the server |
+
+Rules and reasons: [ADR 0013](../../docs/decisions/0013-pos-webhook-hmac.md).

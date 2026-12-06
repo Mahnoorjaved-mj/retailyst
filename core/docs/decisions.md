@@ -26,6 +26,7 @@ Project-wide decisions are in [docs/decisions](../../docs/decisions/README.md).
 | 2026-12-06 | If one line of a bill is rejected, the whole bill is rejected. Duplicate lines are only dropped. | A half bill gives wrong totals and would block the corrected re-upload. |
 | 2026-12-06 | Bills already loaded are skipped by the unique key (store, branch, bill number) with `ON CONFLICT DO NOTHING`. | Re-uploads and overlapping files are safe. |
 | 2026-12-06 | Product match threshold 90 (RapidFuzz `token_sort_ratio`, same category only); never merge automatically. | Found all 10 demo variants with no false matches. See ADR 0011. |
+| 2026-12-06 | POS webhook signed with HMAC; key secrets derived from `WEBHOOK_SIGNING_SECRET`, never stored; 5-minute timestamp window; same checks and duplicate rule as uploads. | Standard, simple for POS vendors, safe against replays and database leaks. See ADR 0013. |
 | 2026-12-06 | A merged product keeps `merged_into_id`, so later uploads with its old SKU or name go to the kept product. | Merging once is enough. |
 
 ## Open questions

@@ -20,6 +20,7 @@ An ADR records one important technical choice: what we chose and why. We do not 
 | [0010](0010-feature-registry-and-access-order.md) | Feature registry and access order | Accepted |
 | [0011](0011-no-automatic-product-merge.md) | No automatic product merge | Accepted |
 | [0012](0012-clean-root.md) | Clean repo root | Accepted |
+| [0013](0013-pos-webhook-hmac.md) | POS webhook with HMAC signatures | Accepted |
 
 App-level choices (for one app only) go in that app's `docs/decisions.md`, not here.
 
