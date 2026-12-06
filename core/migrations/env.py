@@ -7,13 +7,14 @@ from pathlib import Path
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+import assistant_app.backend.models  # noqa: F401  (registers AI Assistant tables)
 import assortment_app.backend.models  # noqa: F401  (registers Assortment tables)
 import core.backend.datahub.models  # noqa: F401  (registers Data Hub tables)
 import core.backend.models  # noqa: F401  (registers core tables)
+import pricing_app.backend.models  # noqa: F401  (registers Pricing tables)
+import stock_app.backend.models  # noqa: F401  (registers Stock tables)
 from core.backend.config import settings
 from core.backend.database import Base
-
-# Import each app's models here when the app gets its own tables.
 
 config = context.config
 if config.config_file_name is not None and Path(config.config_file_name).exists():

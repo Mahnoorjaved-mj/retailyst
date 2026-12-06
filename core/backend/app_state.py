@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 
 from core.backend.models import StoreAppState
 
-# Apps whose results depend on sales. Phase 4 and 5 add stock and pricing here.
-SALES_APPS = ("assortment",)
+# Apps whose results depend on sales.
+SALES_APPS = ("assortment", "stock", "pricing")
 
 
 def mark_stale(db: Session, store_id: uuid.UUID, reason: str) -> None:

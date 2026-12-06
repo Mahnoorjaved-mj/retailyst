@@ -53,6 +53,7 @@ FEATURES: dict[str, Feature] = {
         Feature("stock.reorder_list", AppKey.STOCK, "Reorder list", True),
         Feature("stock.stockout_alerts", AppKey.STOCK, "Stock-out alerts", True),
         Feature("stock.dead_stock", AppKey.STOCK, "Dead stock", True),
+        Feature("stock.velocity", AppKey.STOCK, "Fast and slow items", True),
         Feature("pricing.margin_view", AppKey.PRICING, "Margin view", True),
         Feature("pricing.cost_alerts", AppKey.PRICING, "Cost change alerts", True),
         Feature("pricing.price_sensitivity", AppKey.PRICING, "Price sensitivity", True),

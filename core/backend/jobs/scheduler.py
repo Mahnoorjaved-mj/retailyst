@@ -2,10 +2,13 @@
 
 - Every 15 minutes: rerun Assortment for stores whose results are stale and whose app is on.
 - Every minute: load POS webhook events that are still waiting (safety net).
+- Each app may add its own jobs in <app>_app/backend/jobs.py as a list
+  JOBS = [(function, trigger, trigger_options), ...]  (for example Stock's nightly forecast).
 
 Run the API with ONE worker process, or the jobs run once per worker.
 """
 
+import importlib
 import logging
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -79,6 +82,30 @@ def start_scheduler() -> BackgroundScheduler | None:
         max_instances=1,
         coalesce=True,
     )
+    for func, trigger, options in app_jobs():
+        scheduler.add_job(
+            func,
+            trigger,
+            id=f"{func.__module__}.{func.__name__}",
+            max_instances=1,
+            coalesce=True,
+            **options,
+        )
     scheduler.start()
     log.info("Scheduler started")
     return scheduler
+
+
+APP_PACKAGES = ("assortment_app", "stock_app", "pricing_app", "assistant_app")
+
+
+def app_jobs() -> list[tuple]:
+    """Jobs that apps register in <app>_app/backend/jobs.py (JOBS list)."""
+    jobs = []
+    for package in APP_PACKAGES:
+        try:
+            module = importlib.import_module(f"{package}.backend.jobs")
+        except ModuleNotFoundError:
+            continue
+        jobs.extend(getattr(module, "JOBS", []))
+    return jobs
