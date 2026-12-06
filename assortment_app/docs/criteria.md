@@ -2,28 +2,26 @@
 
 Purpose: Define when the Assortment app is done and how we measure it.
 
-## Phase 1 – Done when
-
-- [ ] `GET /api/v1/assortment/ping` returns `{app: "assortment", status: "ok"}` for a logged-in user.
-- [ ] The same route returns 401 without a token.
-- [ ] A placeholder page is reachable from the main layout.
-
 ## Phase 3 – Done when
 
-- [ ] The existing Assortment dashboard is moved into `assortment_app/`.
-- [ ] It uses core login and takes the store ID from the token.
-- [ ] FP-Growth finds frequent item sets from uploaded bills.
-- [ ] Apriori baseline runs on the same data.
-- [ ] Bundles, recommendations and shelf suggestions are shown in the dashboard.
-- [ ] Branch comparison and seasonal view work.
-- [ ] The app is hidden when it is turned off for a store.
-- [ ] Tests cover the main routes and a small known dataset.
-- [ ] HitRate@5 is measured and reported.
+- [x] Baskets per bill, refunds left out, period and branch filters.
+- [x] FP-Growth finds item sets (up to 3 products); Apriori runs as a baseline in the evaluation.
+- [x] Rules with support, confidence, lift and bills count; modes Strong / Medium / All and Expert.
+- [x] "Not enough data" below 500 bills.
+- [x] Recommendations, bundles, shelf suggestions, branch comparison and seasonal view.
+- [x] Every route checks access and the feature switch; other stores' results are never returned (tested).
+- [x] New sales mark results stale; the scheduler reruns only stale stores; one run at a time.
+- [x] Storage caps (5,000 rules, 1,000 item sets, last 3 runs) (tested).
+- [x] Screens for every feature, with loading, empty, "not enough data" and error states.
+- [x] Export of rules to CSV and Excel.
+- [x] Evaluation script with results saved in `model_runs` and `results.md`.
 
 ## Evaluation targets
 
-| Metric | Target | How measured |
-|--------|--------|--------------|
-| HitRate@5 | Better than the most-popular-items baseline | Hide one item from test bills; check if it appears in the top 5 suggestions. Time-based split (train on older bills, test on newer). |
-| FP-Growth vs Apriori | Same rules, FP-Growth faster | Run both on the same data and compare rules and time. |
-| Cross-store leaks | 0 | Tests with two stores. |
+| Metric | Target | Result (demo data, 2026-12-07) |
+|--------|--------|--------------------------------|
+| HitRate@5, FP-Growth rules | Better than most-popular baseline | 0.256 vs 0.187 (+37%) |
+| HitRate@5, FP-Growth + popular fill-in | Better than baseline | 0.279 |
+| FP-Growth time vs Apriori | Faster | 0.31 s vs 1.24 s |
+
+Details and how to rerun: [results.md](results.md). Instacart and Online Retail II numbers: to be added when the datasets are downloaded (see `ml/README.md`).

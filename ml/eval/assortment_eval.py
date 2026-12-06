@@ -251,7 +251,7 @@ def write_results(info: dict, table: list[tuple], timing: dict, saved: bool) -> 
         "To use Instacart or Online Retail II instead, see `ml/README.md`.",
         "",
     ]
-    RESULTS.write_text("\n".join(lines), encoding="utf-8")
+    RESULTS.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def main() -> int:

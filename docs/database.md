@@ -105,9 +105,15 @@ Index: (`store_id`, `created_at`).
 
 | Table | Key | Columns | Purpose |
 |-------|-----|---------|---------|
-| webhook_keys | id (uuid) | store_id, key_id (unique, public, `whk_...`), label, created_by, created_at, last_used_at, revoked_at | Keys a POS uses to send sales. The secret is derived from `WEBHOOK_SIGNING_SECRET` and never stored (ADR 0013) |
+| webhook_keys | id (uuid) | store_id, key_id (unique, public, `whk_...`), label, created_by, created_at, last_used_at, revoked_at | POS webhook keys. One active key per store. The secret is derived from `WEBHOOK_SIGNING_SECRET` and never stored (ADR 0013) |
+| webhook_events | id (uuid) | store_id, key_id, received_at, payload (jsonb, the request as sent), bills_count, is_test, status (`queued`, `processing`, `done`, `rejected`, `failed`, `test`), attempts, accepted, duplicates, rejected (jsonb: bills with reasons), error, processed_at | Every POS request. Loaded in the background; failed ones can be retried. Indexes (store_id, received_at) and (status). Also used for the per-store rate limit |
+| store_app_state | (store_id, app_key) | stale, stale_since, stale_reason (`upload` or `webhook`), last_run_at | Are an app's saved results out of date? (ADR 0014) |
+| model_runs | id (uuid) | app, model, dataset, store_id (nullable), params (jsonb), metrics (jsonb), created_at | Every evaluation or training result, for all apps. Index (app, created_at) |
+| assoc_runs | id (uuid) | store_id, branch_id (NULL = all), period_start, period_end, mode, min_support, min_confidence, min_lift, bills_used, items_used, rules_found, trigger (`manual` or `auto`), status (`queued`, `running`, `done`, `not_enough_data`, `failed`), started_at, finished_at, seconds, error | One Assortment analysis. Last 3 finished runs kept per store and branch (ADR 0015) |
+| assoc_rules | id (bigint) | run_id, store_id, antecedent (text[] product IDs), consequent (text[]), support, confidence, lift, bills_count | Association rules. At most 5,000 per run. Index (run_id, lift) |
+| assoc_itemsets | id (bigint) | run_id, store_id, product_ids (text[]), support, lift (support / product of single supports), size, bills_count | Item sets of 2–3 products (bundles). At most 1,000 per run |
 
-Bills from the webhook are saved in `bills` with `source = 'webhook'` and no `upload_id`.
+Bills from the webhook are saved in `bills` with `source = 'webhook'` and no `upload_id`. Deleting a run deletes its rules and item sets (cascade).
 
 ## Phase 2 tables – Data Hub
 
@@ -174,6 +180,9 @@ Index: (`store_id`, `name_key`).
 |-----------|-------|--------------|
 | 0001_core_tables | Phase 1 | Core tables: stores, branches, users, store_apps, audit_log |
 | 0002_platform_and_data_hub | Phase 2 | Store settings, feature switches, user access and permissions, invites, and all Data Hub tables. `users.password_hash` becomes nullable |
+| 0007_assortment_and_model_runs | Phase 3 | `model_runs`, `assoc_runs`, `assoc_rules`, `assoc_itemsets` |
+| 0006_store_app_state | Phase 3 | `store_app_state` (stale flags) |
+| 0005_webhook_events | Phase 3 | `webhook_events` (POS request queue) |
 | 0004_webhook_keys | Phase 3 | `webhook_keys` table for the POS webhook |
 | 0003_product_merged_into | Phase 2 | `products.merged_into_id` so merged products keep pointing to the kept product |
 

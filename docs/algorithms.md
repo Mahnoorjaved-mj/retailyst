@@ -16,7 +16,7 @@ Purpose: Short list of the methods each app uses, what they do, and when they ar
 | Fuzzy name matching | Core | 2 | RapidFuzz |
 | HMAC webhook signatures | Core | 3 | Python `hmac` (standard library) |
 
-Exact library choices for Phases 3 to 5 are confirmed in each phase.
+Phase 3 confirmed: mlxtend 0.25 for FP-Growth and Apriori; Python `hmac` for webhook signatures. Phases 4 and 5 confirm theirs.
 
 ## Details
 
@@ -26,6 +26,17 @@ Exact library choices for Phases 3 to 5 are confirmed in each phase.
 - Used for: Bundles, "bought together" recommendations, shelf suggestions.
 - Apriori is the simple baseline. FP-Growth is the main method because it is faster on large data.
 - Measured by HitRate@5 against a most-popular-items baseline.
+- Final thresholds (Phase 3):
+
+| Mode | Min support | Min confidence | Min lift |
+|------|-------------|----------------|----------|
+| Strong | 2% | 50% | 1.5 |
+| Medium | 1% | 30% | 1.2 |
+| All | 0.5% | 20% | 1.0 |
+
+- Item sets up to 3 products. Fewer than 500 bills in the period: "not enough data".
+- Formulas: support = bills with A and B / all bills; confidence = support(A,B) / support(A); lift = confidence / support(B).
+- Result on demo data: HitRate@5 0.256 (rules) vs 0.187 (most popular); FP-Growth 0.31 s vs Apriori 1.24 s. See `assortment_app/docs/results.md`.
 
 ### Seasonal naive (Stock)
 
