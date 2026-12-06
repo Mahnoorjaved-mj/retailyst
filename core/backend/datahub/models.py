@@ -87,6 +87,10 @@ class Product(Base):
     unit: Mapped[str | None] = mapped_column(String(30))
     cost_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     is_active: Mapped[bool] = mapped_column(default=True)
+    merged_into_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("products.id", ondelete="SET NULL"),
+        comment="Set when this product was merged into another one",
+    )
     upload_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("uploads.id", ondelete="SET NULL"), comment="Upload that created it"
     )

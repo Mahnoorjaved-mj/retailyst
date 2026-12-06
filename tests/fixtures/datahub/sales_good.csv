@@ -1,0 +1,5 @@
+﻿Branch,Bill No,Date,SKU,Item Desc,Qty,Price,Discount,Refund
+BR01,B-1001,05/10/2026 14:30,SKU-1,Nestle Milk Pak 1L,2,280.00,0,
+BR01,B-1001,05/10/2026 14:30,SKU-2,Dawn Bread Large,1,190.00,10,
+BR02,B-2001,06/10/2026 09:15,SKU-3,Tapal Danedar 950g,1,"1,650.00",,
+BR02,B-2002,07/10/2026 18:00,SKU-1,Nestle Milk Pak 1L,-1,280.00,0,Yes

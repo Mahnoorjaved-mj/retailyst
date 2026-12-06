@@ -132,6 +132,7 @@ Index: (`store_id`, `created_at`).
 | category, unit | varchar | Optional |
 | cost_price | numeric(12,2) | Latest cost. History in `cost_history` |
 | is_active | boolean | `false` after the product is merged into another one |
+| merged_into_id | uuid | FK to `products.id`. The product it was merged into (migration 0003). New uploads that use the old SKU or name land on the kept product |
 | upload_id | uuid | Upload that created it (set NULL when the upload is deleted) |
 | created_at | timestamptz | |
 
@@ -165,6 +166,7 @@ Index: (`store_id`, `name_key`).
 |-----------|-------|--------------|
 | 0001_core_tables | Phase 1 | Core tables: stores, branches, users, store_apps, audit_log |
 | 0002_platform_and_data_hub | Phase 2 | Store settings, feature switches, user access and permissions, invites, and all Data Hub tables. `users.password_hash` becomes nullable |
+| 0003_product_merged_into | Phase 2 | `products.merged_into_id` so merged products keep pointing to the kept product |
 
 Files: `migrations/versions/`.
 
