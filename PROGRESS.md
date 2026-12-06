@@ -45,3 +45,4 @@ Purpose: what is done, what is next, and open questions. Update it at the end of
 | 1 | Refresh tokens are stateless, so logout does not revoke them. Store them in the database (rotation + revoke) before deployment? | 2026-12-06 | Team |
 | 2 | Tokens are in browser `localStorage`. Move to httpOnly cookies before deployment? | 2026-12-06 | Team |
 | 3 | Login has no rate limit yet. Add a simple per-email limit in the database (no Redis)? | 2026-12-06 | Team |
+| 4 | The CI badge in `README.md` uses the placeholder `<owner>`. Replace it with the GitHub owner of the repo (probably `Mahnoorjaved-mj`). | 2026-12-06 | Mahnoor |

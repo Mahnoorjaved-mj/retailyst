@@ -6,8 +6,8 @@ Purpose: Show the project phases, their dates, goals and current status.
 
 | Phase | Dates | Goal | Status |
 |-------|-------|------|--------|
-| 1 – Setup | 6–13 Dec 2026 | Repo structure, docs, FastAPI skeleton, core tables, login, CI, React login and layout | In progress |
-| 2 – Platform + Data Hub | 14–27 Dec 2026 | Stores, branches, users, app and feature switches, user access, CSV/Excel upload with checks and name matching | Planned |
+| 1 – Setup | 6–13 Dec 2026 | Repo structure, docs, FastAPI skeleton, core tables, login, CI, React login and layout | Done |
+| 2 – Platform + Data Hub | 14–27 Dec 2026 | Stores, branches, users, app and feature switches, user access, CSV/Excel upload with checks and name matching | In progress |
 | 3 – Assortment + webhook | 28 Dec 2026–10 Jan 2027 | Move in the existing Assortment dashboard, FP-Growth, POS webhook with HMAC, POS simulator | Planned |
 | 4 – Stock | 11–24 Jan 2027 | Demand forecast, reorder list, stock-out alerts, dead stock | Planned |
 | 5 – Pricing + AI Assistant basic | 25–31 Jan 2027 | Margin view, cost alerts, price sensitivity, basic assistant with tool calling | Planned |
