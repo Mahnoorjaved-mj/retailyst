@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Tailwind scans core/frontend by default. Also scan the apps and shared folders. */
+@source "../../apps/*/frontend";
+@source "../../shared/frontend";
+
+@theme {
+  --color-brand-50: var(--color-teal-50);
+  --color-brand-100: var(--color-teal-100);
+  --color-brand-500: var(--color-teal-500);
+  --color-brand-600: var(--color-teal-600);
+  --color-brand-700: var(--color-teal-700);
+  --color-brand-900: var(--color-teal-900);
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
