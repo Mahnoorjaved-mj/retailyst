@@ -20,7 +20,7 @@ retailyst/
   requirements.txt        Python runtime packages
   requirements-dev.txt    Python test and lint packages
   pyproject.toml          Ruff and pytest settings
-  alembic.ini, migrations/  database migrations
+  pyproject.toml          Ruff, pytest and Alembic settings ([tool.alembic])
   package.json, vite.config.ts, tsconfig.json, eslint.config.js   frontend tooling
   core/                   parent platform
     backend/              config, database, security, deps, models, schemas, routers/

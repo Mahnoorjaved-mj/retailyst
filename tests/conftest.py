@@ -50,7 +50,7 @@ def database() -> Iterator[None]:
     with engine.begin() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE"))
         conn.execute(text("CREATE SCHEMA public"))
-    command.upgrade(Config(str(ROOT_DIR / "alembic.ini")), "head")
+    command.upgrade(Config(toml_file=str(ROOT_DIR / "pyproject.toml")), "head")
     yield
     engine.dispose()
 

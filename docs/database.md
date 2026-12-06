@@ -9,7 +9,7 @@ Purpose: Describe every table, column and migration in the Retailyst PostgreSQL 
 - PostgreSQL on Neon. See [INTEGRATIONS.md](../INTEGRATIONS.md#neon-postgresql).
 - Primary keys are UUIDs unless noted.
 - Times are `timestamptz` and default to the time the row was created.
-- Models live in `core/backend/models.py`. Migrations live in `migrations/versions/`.
+- Models live in `core/backend/models.py`. Data Hub models live in `core/backend/datahub/models.py`. Migrations live in `core/migrations/versions/`. Alembic settings are in `pyproject.toml` (`[tool.alembic]`).
 
 ## Phase 1 tables
 
@@ -168,7 +168,7 @@ Index: (`store_id`, `name_key`).
 | 0002_platform_and_data_hub | Phase 2 | Store settings, feature switches, user access and permissions, invites, and all Data Hub tables. `users.password_hash` becomes nullable |
 | 0003_product_merged_into | Phase 2 | `products.merged_into_id` so merged products keep pointing to the kept product |
 
-Files: `migrations/versions/`.
+Files: `core/migrations/versions/`.
 
 ## Commands
 

@@ -20,3 +20,10 @@ known-first-party = ["core", "shared", "assortment", "stock", "pricing", "assist
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--import-mode=importlib"
+
+# Database migrations. Run from the repo root: alembic upgrade head
+[tool.alembic]
+script_location = "%(here)s/core/migrations"
+prepend_sys_path = ["."]
+file_template = "%%(rev)s_%%(slug)s"
+truncate_slug_length = 40

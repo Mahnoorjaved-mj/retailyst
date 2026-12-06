@@ -1,6 +1,8 @@
 """Alembic environment. Uses DATABASE_URL from settings and the models' metadata."""
 
+import logging
 from logging.config import fileConfig
+from pathlib import Path
 
 from alembic import context
 from sqlalchemy import create_engine, pool
@@ -13,8 +15,12 @@ from core.backend.database import Base
 # Import each app's models here when the app gets its own tables.
 
 config = context.config
-if config.config_file_name is not None:
+if config.config_file_name is not None and Path(config.config_file_name).exists():
     fileConfig(config.config_file_name)
+else:
+    # Settings live in pyproject.toml ([tool.alembic]); show Alembic's progress messages.
+    logging.basicConfig(format="%(levelname)-5.5s [%(name)s] %(message)s")
+    logging.getLogger("alembic").setLevel(logging.INFO)
 
 target_metadata = Base.metadata
 

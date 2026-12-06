@@ -181,7 +181,7 @@ retailyst/
   tests/
     core/                  backend tests for core
     test_app_ping.py       backend tests for the four app routes
-  migrations/              Alembic database migrations
+  core/migrations/         Alembic database migrations (settings in pyproject.toml)
   ml/
     data/                  datasets (git-ignored)
     notebooks/             Jupyter notebooks for experiments
@@ -195,7 +195,6 @@ retailyst/
   package.json             frontend packages and npm scripts
   requirements.txt         Python runtime packages
   requirements-dev.txt     Python test and lint packages
-  alembic.ini              Alembic settings
   .env.example             template for .env
 ```
 
