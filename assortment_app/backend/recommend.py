@@ -275,6 +275,7 @@ def branch_comparison(
             | _metrics(total, n_a, n_b, n_ab)
         )
     info = products(db, store.id, [a, b])
+    rows.sort(key=lambda r: r["code"])  # stable order for screens (branch IDs are random)
     return {"product_a": info.get(a), "product_b": info.get(b), "branches": rows}
 
 
