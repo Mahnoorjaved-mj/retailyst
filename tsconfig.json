@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -30,6 +30,6 @@
     "stock/frontend",
     "pricing/frontend",
     "assistant/frontend",
-    "vitest.setup.ts"
+    "vite.config.ts"
   ]
 }

@@ -28,13 +28,13 @@ export default defineConfig({
     fs: { allow: [fromRoot(".")] },
   },
   build: {
-    outDir: fromRoot("./dist"),
+    outDir: fromRoot("./core/frontend/dist"),
     emptyOutDir: true,
   },
   test: {
     root: fromRoot("."),
     include: ["{core,shared,assortment,stock,pricing,assistant}/**/*.test.{ts,tsx}"],
     environment: "jsdom",
-    setupFiles: [fromRoot("./vitest.setup.ts")],
+    setupFiles: [fromRoot("./shared/frontend/test/setup.ts")],
   },
 });
