@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     webhook_max_body_bytes: int = 1024 * 1024
     webhook_rate_per_minute: int = 120  # requests per store per minute
 
+    # Background jobs (APScheduler inside the API process). Off when ENV=test.
+    scheduler_enabled: bool = True
+    assortment_rerun_minutes: int = 15
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:

@@ -1,11 +1,15 @@
 """FastAPI entry point. Run from the repo root with: uvicorn core.backend.main:app --reload"""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from assistant_app.backend.router import router as assistant_router
 from assortment_app.backend.router import router as assortment_router
 from core.backend.config import settings
+from core.backend.jobs.scheduler import start_scheduler
 from core.backend.routers import admin, auth, data, health, store, webhook
 from pricing_app.backend.router import router as pricing_router
 from stock_app.backend.router import router as stock_router
@@ -21,8 +25,16 @@ APP_ROUTERS: dict[str, APIRouter] = {
 }
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    scheduler = start_scheduler()  # background jobs; off in tests
+    yield
+    if scheduler:
+        scheduler.shutdown(wait=False)
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="Retailyst API", version="0.1.0")
+    app = FastAPI(title="Retailyst API", version="0.1.0", lifespan=lifespan)
 
     app.add_middleware(
         CORSMiddleware,
