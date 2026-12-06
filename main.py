@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from core.backend.config import settings
-from core.backend.routers import health
+from core.backend.routers import auth, health
 
 API_PREFIX = "/api/v1"
 
@@ -22,6 +22,7 @@ def create_app() -> FastAPI:
 
     # Parent platform (core)
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(auth.router, prefix=API_PREFIX)
 
     return app
 
