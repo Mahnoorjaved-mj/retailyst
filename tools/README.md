@@ -5,7 +5,7 @@ Purpose: helper scripts for development and testing that are not part of the app
 | Tool | Status | What it does |
 |---|---|---|
 | `pos_simulator.py` | Phase 3 | Sends signed fake POS sales to the webhook so we can test without a real shop |
-| `make_demo_data.py` | Phase 2 | Creates a small demo store (3 branches, ~300 products, ~90 days of sales) as CSV files in `ml/data/demo/` |
+| `make_demo_data.py` | Phase 2 | Creates a demo store (3 branches, ~300 products, 6 months of sales) as CSV files in `ml/data/demo/` |
 
 ## How to run
 
@@ -16,10 +16,16 @@ Run tools from the repo root with the venv active:
 python tools/make_demo_data.py
 ```
 
-`make_demo_data.py` options: `--out` (default `ml/data/demo`), `--days` (default 90),
+`make_demo_data.py` options: `--out` (default `ml/data/demo`), `--days` (default 182),
 `--end-date YYYY-MM-DD` (default yesterday) and `--seed` (default 42). It writes
-`products.csv`, `sales.csv` (UTF-8 with BOM), `stock.csv` and `summary.json`. The sales file
-includes a few bad rows, duplicate lines and refunds on purpose, to test the upload checks.
+`products.csv` (latest cost), `sales.csv` (UTF-8 with BOM), `stock.csv`, `cost_changes.csv`
+(earlier costs with their `Valid From` date) and `summary.json`. The sales file includes a few
+bad rows, duplicate lines and refunds on purpose, to test the upload checks. It also has a
+weekly pattern (Friday to Sunday busier), a payday pattern (days 1-5 busier), a small trend,
+4-6 short promotions, about 40 products with 3-5 price changes and a known price elasticity,
+cost rises without a price change (margin squeeze), low stock on a few fast movers and about
+18 dead-stock products (no sales in the last 60+ days). `summary.json` lists all of these.
+Promotions, price and cost changes need `--days` 56 or more; dead stock needs 100 or more.
 `ml/data/` is git-ignored, so the generated files stay local.
 
 ## Try the demo data
@@ -27,7 +33,7 @@ includes a few bad rows, duplicate lines and refunds on purpose, to test the upl
 1. Run `python tools/make_demo_data.py`.
 2. Log in as a Store Admin. Add branches with codes `BR01`, `BR02` and `BR03` (Settings > Branches).
 3. In **Data > Upload data**, upload in this order: `products.csv` (kind Products), `sales.csv` (Sales), `stock.csv` (Stock).
-4. Expected report for `sales.csv` (seed 42): about 118,000 rows, 12 rejected (10 bad rows + 2 duplicate lines), the rest loaded. Uploading it again loads nothing: every bill is "already loaded".
+4. Expected report for `sales.csv` (seed 42): about 167,000 rows (under the 200,000-row upload limit), 12 rejected (10 bad rows + 2 duplicate lines), the rest loaded. Uploading it again loads nothing: every bill is "already loaded".
 5. **Data > Product matching** shows the 10 name variants (for example "Coca Cola 1.5L" and "Coca-Cola 1.5L").
 
 ## POS simulator
