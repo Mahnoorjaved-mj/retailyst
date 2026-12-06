@@ -14,19 +14,23 @@ from dotenv import dotenv_values
 ROOT_DIR = Path(__file__).resolve().parents[1]
 _env_file = dotenv_values(ROOT_DIR / ".env")
 
-TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL") or _env_file.get("TEST_DATABASE_URL")
-if not TEST_DATABASE_URL:
-    pytest.exit(
-        "TEST_DATABASE_URL is not set. Add it to .env (see docs/setup.md). "
-        "Use a separate database: tests delete all its data.",
-        returncode=1,
-    )
-_main_url = os.getenv("DATABASE_URL") or _env_file.get("DATABASE_URL")
-if _main_url == TEST_DATABASE_URL:
+
+def _setting(name: str) -> str | None:
+    value = os.getenv(name) or _env_file.get(name)
+    return None if not value or value.startswith("PASTE_HERE") else value
+
+
+TEST_DATABASE_URL = _setting("TEST_DATABASE_URL")
+NO_DATABASE = (
+    "TEST_DATABASE_URL is not set. Add it to .env (see docs/setup.md). "
+    "Use a separate database: tests delete all its data."
+)
+if TEST_DATABASE_URL and _setting("DATABASE_URL") == TEST_DATABASE_URL:
     pytest.exit("TEST_DATABASE_URL must not be the same as DATABASE_URL.", returncode=1)
 
 # Settings are read on first import, so set the environment before importing the app.
-os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+# Without a test database, unit tests still run; tests that need the database are skipped.
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL or "postgresql+psycopg://no-test-db@localhost/none"
 os.environ["ENV"] = "test"
 os.environ.setdefault("JWT_SECRET", "test-only-secret-that-is-long-enough-for-hs256")
 
@@ -44,9 +48,11 @@ from core.backend.security import hash_password  # noqa: E402
 from tests.helpers import PASSWORD  # noqa: E402
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def database() -> Iterator[None]:
     """Fresh schema from the Alembic migrations (this also tests the migrations)."""
+    if not TEST_DATABASE_URL:
+        pytest.skip(NO_DATABASE)
     with engine.begin() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE"))
         conn.execute(text("CREATE SCHEMA public"))
@@ -55,8 +61,9 @@ def database() -> Iterator[None]:
     engine.dispose()
 
 
-@pytest.fixture(autouse=True)
-def clean_tables() -> Iterator[None]:
+@pytest.fixture
+def clean_tables(database) -> Iterator[None]:
+    """Every test that touches the database starts and ends with empty tables."""
     email_module.console_outbox.clear()
     yield
     with engine.begin() as conn:
@@ -65,13 +72,13 @@ def clean_tables() -> Iterator[None]:
 
 
 @pytest.fixture
-def db() -> Iterator[Session]:
+def db(clean_tables) -> Iterator[Session]:
     with SessionLocal() as session:
         yield session
 
 
 @pytest.fixture
-def client() -> TestClient:
+def client(clean_tables) -> TestClient:
     return TestClient(app)
 
 
