@@ -1,5 +1,11 @@
-"""Password hashing (argon2) and JWT access/refresh tokens."""
+"""Password hashing (argon2), JWT access tokens and opaque refresh tokens.
 
+Refresh tokens are random strings, not JWTs. Only their SHA-256 is stored in the
+refresh_tokens table (see core/backend/sessions.py and ADR 0018).
+"""
+
+import hashlib
+import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
@@ -11,7 +17,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from core.backend.config import settings
 
 ALGORITHM = "HS256"
-TokenType = Literal["access", "refresh"]
+TokenType = Literal["access"]
 
 _hasher = PasswordHasher()
 
@@ -39,15 +45,12 @@ class TokenError(Exception):
 
 def create_token(
     user_id: uuid.UUID,
-    token_type: TokenType,
+    token_type: TokenType = "access",
     extra: dict[str, Any] | None = None,
 ) -> str:
+    """A short-lived JWT access token (JWT_ACCESS_MINUTES, default 15)."""
     now = datetime.now(UTC)
-    lifetime = (
-        timedelta(minutes=settings.jwt_access_minutes)
-        if token_type == "access"
-        else timedelta(days=settings.jwt_refresh_days)
-    )
+    lifetime = timedelta(minutes=settings.jwt_access_minutes)
     payload = {
         "sub": str(user_id),
         "type": token_type,
@@ -72,3 +75,12 @@ def decode_token(token: str, expected_type: TokenType) -> dict[str, Any]:
     if payload.get("type") != expected_type:
         raise TokenError("Wrong token type")
     return payload
+
+
+def new_refresh_token() -> str:
+    """A random, opaque refresh token (about 64 characters). Shown to the client only."""
+    return "rt_" + secrets.token_urlsafe(48)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()

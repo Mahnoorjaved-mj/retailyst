@@ -1,15 +1,16 @@
-"""Run an upload from start to end, delete an upload, and check data readiness."""
+"""Run an upload from start to end, retry or recover it, delete it, and check readiness."""
 
 import logging
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, exists, func, insert, select
+from sqlalchemy import delete, exists, func, insert, select, update
 from sqlalchemy.orm import Session
 
 from core.backend.access import store_app_switches, user_branch_ids
 from core.backend.app_state import mark_stale
 from core.backend.audit import audit
+from core.backend.config import settings
 from core.backend.database import SessionLocal
 from core.backend.datahub.limits import MAX_ROWS, MAX_SAVED_ERRORS
 from core.backend.datahub.load import LOADERS
@@ -21,6 +22,7 @@ from core.backend.datahub.models import (
     CostHistory,
     Product,
     StockLevel,
+    StoredFile,
     Upload,
     UploadError,
 )
@@ -30,6 +32,8 @@ from core.backend.features import APPS
 from core.backend.models import Branch, Store, User
 
 log = logging.getLogger("retailyst.datahub")
+
+RESTARTED = "The server restarted while this file was processing. Click Retry."
 
 
 def build_context(db: Session, store: Store, user: User) -> Context:
@@ -111,16 +115,29 @@ def run_upload(db: Session, upload: Upload, content: bytes) -> None:
         find_matches(db, upload.store_id)
 
 
-def process_upload(upload_id: uuid.UUID, content: bytes) -> None:
-    """Background task: runs after the HTTP response is sent."""
+def process_upload(upload_id: uuid.UUID, content: bytes | None = None) -> None:
+    """Background task: runs after the HTTP response is sent.
+
+    Without `content` (a Retry), the file is read from upload_files. The stored file is
+    deleted when the upload is done and kept when it failed, so it can be retried.
+    """
     with SessionLocal() as db:
         upload = db.get(Upload, upload_id)
         if upload is None:
             return
+        if content is None:
+            content = db.scalar(select(StoredFile.content).where(StoredFile.upload_id == upload_id))
+            if content is None:
+                upload.status = "failed"
+                upload.finished_at = datetime.now(UTC)
+                upload.message = "The file is no longer kept. Please upload it again."
+                db.commit()
+                return
         upload.status = "processing"
         db.commit()
         try:
             run_upload(db, upload, content)
+            db.execute(delete(StoredFile).where(StoredFile.upload_id == upload_id))
             db.commit()
         except Exception as exc:
             db.rollback()
@@ -135,6 +152,36 @@ def process_upload(upload_id: uuid.UUID, content: bytes) -> None:
                 else "Something went wrong while processing the file. Please try again."
             )
             db.commit()
+
+
+def has_file(db: Session, upload_id: uuid.UUID) -> bool:
+    return bool(db.scalar(select(exists().where(StoredFile.upload_id == upload_id))))
+
+
+def recover_stuck_uploads(db: Session) -> int:
+    """At startup: uploads left 'pending' or 'processing' by a restart become 'failed'.
+
+    Their file stays in upload_files, so the user can click Retry. The caller commits.
+    Run the API with one worker (ADR 0014), or a restart of one worker would also stop
+    uploads that another worker is still processing.
+    """
+    return db.execute(
+        update(Upload)
+        .where(Upload.status.in_(("pending", "processing")))
+        .values(status="failed", message=RESTARTED, finished_at=datetime.now(UTC))
+        .execution_options(synchronize_session=False)
+    ).rowcount
+
+
+def delete_old_upload_files(db: Session) -> int:
+    """Delete kept files of uploads older than UPLOAD_FILE_KEEP_DAYS. The caller commits."""
+    cutoff = datetime.now(UTC) - timedelta(days=settings.upload_file_keep_days)
+    old = select(Upload.id).where(Upload.created_at < cutoff)
+    return db.execute(
+        delete(StoredFile)
+        .where(StoredFile.upload_id.in_(old))
+        .execution_options(synchronize_session=False)
+    ).rowcount
 
 
 def delete_upload(db: Session, upload: Upload, user: User) -> dict:

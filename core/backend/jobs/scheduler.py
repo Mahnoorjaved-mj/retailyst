@@ -2,6 +2,7 @@
 
 - Every 15 minutes: rerun Assortment for stores whose results are stale and whose app is on.
 - Every minute: load POS webhook events that are still waiting (safety net).
+- Every hour: delete old login attempts, expired refresh tokens and old kept upload files.
 - Each app may add its own jobs in <app>_app/backend/jobs.py as a list
   JOBS = [(function, trigger, trigger_options), ...]  (for example Stock's nightly forecast).
 
@@ -18,6 +19,7 @@ from assortment_app.backend.service import RunBusy, create_run, execute_run
 from core.backend.access import store_app_enabled
 from core.backend.config import settings
 from core.backend.database import SessionLocal
+from core.backend.jobs.cleanup import hourly_cleanup
 from core.backend.models import Store, StoreAppState
 from core.backend.webhook import process_waiting_events
 
@@ -79,6 +81,14 @@ def start_scheduler() -> BackgroundScheduler | None:
         "interval",
         minutes=1,
         id="webhook-safety-net",
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.add_job(
+        hourly_cleanup,
+        "interval",
+        hours=1,
+        id="security-cleanup",
         max_instances=1,
         coalesce=True,
     )

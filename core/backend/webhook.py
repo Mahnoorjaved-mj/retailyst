@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import func, select, tuple_, update
 from sqlalchemy.orm import Session
 
 from core.backend.app_state import mark_stale
@@ -279,6 +279,23 @@ def process_waiting_events(older_than_seconds: int = 60) -> int:
     for event_id in ids:
         process_event(event_id)
     return len(ids)
+
+
+def recover_stuck_events(db: Session) -> int:
+    """At startup: events left 'processing' by a restart become 'failed' (they can be retried).
+
+    'queued' events are loaded again by the scheduler's safety net. The caller commits.
+    """
+    return db.execute(
+        update(WebhookEvent)
+        .where(WebhookEvent.status == "processing")
+        .values(
+            status="failed",
+            error="The server restarted while this event was loading. Click Retry.",
+            processed_at=datetime.now(UTC),
+        )
+        .execution_options(synchronize_session=False)
+    ).rowcount
 
 
 def payload_json(payload: WebhookPayload) -> dict[str, Any]:

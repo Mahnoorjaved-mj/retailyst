@@ -47,6 +47,7 @@ from core.backend.schemas import (
     WebhookKeyOut,
     WebhookStatusOut,
 )
+from core.backend.sessions import revoke_user_tokens
 from core.backend.users import invite_user, store_user_out
 from core.backend.webhook import INGEST_PATH, key_secret, new_key_id, process_event, sign
 
@@ -175,6 +176,8 @@ def update_user(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "You cannot remove your own admin access.")
     for key, value in changes.items():
         setattr(user, key, value)
+    if changes.get("is_active") is False:
+        revoke_user_tokens(db, user.id)  # logged out everywhere at the next refresh
     audit(db, "user.updated", admin, store.id, user_id=user.id, changes=changes)
     db.commit()
     return store_user_out(user)

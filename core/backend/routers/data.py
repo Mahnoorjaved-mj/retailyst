@@ -22,17 +22,29 @@ from fastapi import (
     status,
 )
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import aliased
 
 from core.backend.audit import audit
 from core.backend.datahub.limits import MAX_FILE_BYTES, MAX_ROWS, PREVIEW_ROWS
 from core.backend.datahub.mapping import FIELDS, ONE_OF, guess_mapping, mapping_problems
 from core.backend.datahub.matching import MergeProblem, merge_products
-from core.backend.datahub.models import ColumnMapping, Product, ProductMatchSuggestion, Upload
+from core.backend.datahub.models import (
+    ColumnMapping,
+    Product,
+    ProductMatchSuggestion,
+    StoredFile,
+    Upload,
+)
 from core.backend.datahub.models import UploadError as UploadErrorRow
 from core.backend.datahub.reader import FileProblem, file_extension, read_table
-from core.backend.datahub.service import TEMPLATES, delete_upload, process_upload, readiness
+from core.backend.datahub.service import (
+    TEMPLATES,
+    delete_upload,
+    has_file,
+    process_upload,
+    readiness,
+)
 from core.backend.deps import ActiveStore, CurrentUser, DbSession, Uploader
 from core.backend.models import User
 
@@ -85,6 +97,7 @@ class UploadOut(BaseModel):
     uploaded_by: str | None
     created_at: datetime
     finished_at: datetime | None
+    can_retry: bool = False
 
 
 class ReadinessOut(BaseModel):
@@ -137,7 +150,7 @@ def _get_upload(db: DbSession, store_id: uuid.UUID, upload_id: uuid.UUID) -> Upl
     return upload
 
 
-def _upload_out(upload: Upload, email: str | None) -> UploadOut:
+def _upload_out(upload: Upload, email: str | None, file_kept: bool = False) -> UploadOut:
     return UploadOut(
         id=upload.id,
         kind=upload.kind,
@@ -151,7 +164,13 @@ def _upload_out(upload: Upload, email: str | None) -> UploadOut:
         uploaded_by=email,
         created_at=upload.created_at,
         finished_at=upload.finished_at,
+        can_retry=upload.status == "failed" and file_kept,
     )
+
+
+def _file_kept():
+    """Column: is the file of this upload still kept (for a Retry)?"""
+    return exists().where(StoredFile.upload_id == Upload.id).label("file_kept")
 
 
 def _saved_mapping(db: DbSession, store_id: uuid.UUID, kind: str) -> dict[str, str] | None:
@@ -259,6 +278,9 @@ async def create_upload(
         mapping=chosen,
     )
     db.add(upload)
+    db.flush()
+    # Kept until the upload is done, so a failed upload can be retried (ADR 0018).
+    db.add(StoredFile(upload_id=upload.id, content=content))
     db.commit()
     background.add_task(process_upload, upload.id, content)
     return _upload_out(upload, user.email)
@@ -273,7 +295,7 @@ def list_uploads(
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[UploadOut]:
     query = (
-        select(Upload, User.email)
+        select(Upload, User.email, _file_kept())
         .outerjoin(User, User.id == Upload.user_id)
         .where(Upload.store_id == store.id)
         .order_by(Upload.created_at.desc())
@@ -281,7 +303,7 @@ def list_uploads(
     )
     if kind:
         query = query.where(Upload.kind == kind)
-    return [_upload_out(upload, email) for upload, email in db.execute(query)]
+    return [_upload_out(upload, email, kept) for upload, email, kept in db.execute(query)]
 
 
 @router.get("/uploads/{upload_id}")
@@ -289,6 +311,33 @@ def get_upload(
     upload_id: uuid.UUID, store: ActiveStore, user: CurrentUser, db: DbSession
 ) -> UploadOut:
     upload = _get_upload(db, store.id, upload_id)
+    email = db.scalar(select(User.email).where(User.id == upload.user_id))
+    kept = upload.status == "failed" and has_file(db, upload.id)
+    return _upload_out(upload, email, kept)
+
+
+@router.post("/uploads/{upload_id}/retry", status_code=status.HTTP_202_ACCEPTED)
+def retry_upload(
+    upload_id: uuid.UUID,
+    store: ActiveStore,
+    user: Uploader,
+    db: DbSession,
+    background: BackgroundTasks,
+) -> UploadOut:
+    """Process a failed upload again from its kept file. 409 if it cannot be retried."""
+    upload = _get_upload(db, store.id, upload_id)
+    if upload.status != "failed":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Only failed uploads can be retried.")
+    if not has_file(db, upload.id):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "The file is no longer kept. Please upload it again."
+        )
+    upload.status = "pending"
+    upload.message = None
+    upload.finished_at = None
+    audit(db, "data.upload_retried", user, store.id, upload_id=upload.id)
+    db.commit()
+    background.add_task(process_upload, upload.id)
     email = db.scalar(select(User.email).where(User.id == upload.user_id))
     return _upload_out(upload, email)
 

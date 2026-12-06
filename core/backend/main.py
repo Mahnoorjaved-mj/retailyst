@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from assistant_app.backend.router import router as assistant_router
 from assortment_app.backend.router import router as assortment_router
 from core.backend.config import settings
+from core.backend.jobs.cleanup import startup_cleanup
 from core.backend.jobs.scheduler import start_scheduler
 from core.backend.routers import admin, auth, data, health, home, store, webhook
 from pricing_app.backend.router import router as pricing_router
@@ -27,6 +28,8 @@ APP_ROUTERS: dict[str, APIRouter] = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    if settings.env != "test":  # tests call startup_cleanup() themselves
+        startup_cleanup()  # stuck uploads and webhook events -> failed (ADR 0018)
     scheduler = start_scheduler()  # background jobs; off in tests
     yield
     if scheduler:
