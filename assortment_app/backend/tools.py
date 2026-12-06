@@ -46,7 +46,8 @@ def top_pairs(
     if run is None:
         return []
     pairs = []
-    rows = recommend.list_rules(db, run, recommend.RuleFilter(page_size=limit * 4))[1]
+    # Many top rules have 2 products on one side; look further to find one-to-one pairs.
+    rows = recommend.list_rules(db, run, recommend.RuleFilter(page_size=500))[1]
     for r in rows:
         if len(r["antecedent"]) == 1 and len(r["consequent"]) == 1:
             pairs.append(
