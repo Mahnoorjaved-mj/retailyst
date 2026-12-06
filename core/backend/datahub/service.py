@@ -8,6 +8,7 @@ from sqlalchemy import delete, exists, func, insert, select
 from sqlalchemy.orm import Session
 
 from core.backend.access import store_app_switches, user_branch_ids
+from core.backend.app_state import mark_stale
 from core.backend.audit import audit
 from core.backend.database import SessionLocal
 from core.backend.datahub.limits import MAX_ROWS, MAX_SAVED_ERRORS
@@ -103,6 +104,8 @@ def run_upload(db: Session, upload: Upload, content: bytes) -> None:
         rows_bad=upload.rows_bad,
         rows_skipped=skipped,
     )
+    if upload.kind == "sales" and loaded:
+        mark_stale(db, upload.store_id, reason="upload")
     db.flush()
     if upload.kind in ("sales", "products", "stock"):
         find_matches(db, upload.store_id)

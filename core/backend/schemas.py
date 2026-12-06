@@ -249,11 +249,7 @@ class AuditLogOut(BaseModel):
     created_at: datetime
 
 
-# ---------- POS webhook keys ----------
-
-
-class WebhookKeyIn(BaseModel):
-    label: str = Field(min_length=1, max_length=100, description="For example: Main POS, BR01 till")
+# ---------- POS webhook ----------
 
 
 class WebhookKeyOut(BaseModel):
@@ -261,7 +257,6 @@ class WebhookKeyOut(BaseModel):
 
     id: uuid.UUID
     key_id: str
-    label: str
     created_at: datetime
     last_used_at: datetime | None
     revoked_at: datetime | None
@@ -270,3 +265,29 @@ class WebhookKeyOut(BaseModel):
 class WebhookKeyCreated(WebhookKeyOut):
     secret: str = Field(description="Shown once. The POS signs requests with it.")
     endpoint: str = Field(description="Path to send sales to")
+
+
+class WebhookEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    received_at: datetime
+    bills_count: int
+    is_test: bool
+    status: str
+    attempts: int
+    accepted: int
+    duplicates: int
+    rejected: list[dict]
+    error: str | None
+    processed_at: datetime | None
+
+
+class WebhookStatusOut(BaseModel):
+    enabled: bool = Field(description="False when the server has no WEBHOOK_SIGNING_SECRET")
+    key: WebhookKeyOut | None
+    endpoint: str
+    connected: bool = Field(description="A key exists and at least one sale was received")
+    last_sale_at: datetime | None
+    events_today: int
+    problems: list[WebhookEventOut] = Field(description="Recent failed or rejected events")

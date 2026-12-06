@@ -1,35 +1,45 @@
-"""POS sales webhook: signatures, request shape and loading (ADR 0013).
+"""POS sales webhook: signatures, request shape, event queue and loading (ADR 0013).
 
 The POS signs each request:
 
-    X-Retailyst-Key:       whk_...           (public key id)
+    X-Retailyst-Key-Id:    whk_...           (public key id; tells us the store)
     X-Retailyst-Timestamp: 1765000000        (Unix seconds)
     X-Retailyst-Signature: sha256=<hex>      HMAC-SHA256(secret, "<timestamp>.<raw body>")
 
 The secret of a key is HMAC-SHA256(WEBHOOK_SIGNING_SECRET, key_id). It is never stored.
+Each accepted request is saved in webhook_events and loaded in the background.
 """
 
 import hashlib
 import hmac
+import logging
 import secrets
 import time
-from datetime import datetime
+import uuid
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 from pydantic import BaseModel, Field
+from sqlalchemy import func, select, tuple_
 from sqlalchemy.orm import Session
 
+from core.backend.app_state import mark_stale
 from core.backend.config import settings
+from core.backend.database import SessionLocal
 from core.backend.datahub.load import insert_bills
 from core.backend.datahub.mapping import FIELDS
+from core.backend.datahub.models import Bill
 from core.backend.datahub.service import build_context
 from core.backend.datahub.validate import validate_sales
-from core.backend.models import Store, User
+from core.backend.models import Branch, Store, User, WebhookEvent
 
-MAX_BODY_BYTES = 2 * 1024 * 1024
+log = logging.getLogger("retailyst.webhook")
+
 MAX_BILLS = 500
+INGEST_PATH = "/api/v1/ingest/sales"
 
 
 class WebhookAuthError(Exception):
@@ -89,11 +99,12 @@ class WebhookBill(BaseModel):
     branch_code: str = Field(min_length=1, max_length=50)
     bill_no: str = Field(min_length=1, max_length=100)
     sold_at: datetime = Field(description="ISO 8601. Without a time zone, the store's zone is used")
-    is_refund: bool = False
+    is_refund: bool = Field(default=False, description="Refund or void: quantities may be negative")
     lines: list[WebhookLine] = Field(min_length=1, max_length=500)
 
 
 class WebhookPayload(BaseModel):
+    test: bool = Field(default=False, description="Check only; nothing is saved")
     bills: list[WebhookBill] = Field(min_length=1, max_length=MAX_BILLS)
 
 
@@ -110,7 +121,7 @@ class WebhookResult(BaseModel):
     rejected: list[RejectedBill]
 
 
-# ---------- Loading ----------
+# ---------- Checks and loading (same code as file uploads) ----------
 
 
 def _to_rows(payload: WebhookPayload, timezone: str) -> tuple[pd.DataFrame, dict[int, int]]:
@@ -140,10 +151,9 @@ def _to_rows(payload: WebhookPayload, timezone: str) -> tuple[pd.DataFrame, dict
     return pd.DataFrame(records, dtype=str), row_to_bill
 
 
-def ingest(db: Session, store: Store, payload: WebhookPayload) -> WebhookResult:
+def ingest(db: Session, store: Store, payload: WebhookPayload, dry_run=False) -> WebhookResult:
     """Check and save the bills. A bill with any bad line is rejected as a whole."""
-    # The POS acts for the whole store, like a Store Admin.
-    acting = User(role="store_admin", store_id=store.id)
+    acting = User(role="store_admin", store_id=store.id)  # the POS acts for the whole store
     ctx = build_context(db, store, acting)
     frame, row_to_bill = _to_rows(payload, store.timezone)
     mapping = {f.name: f.name for f in FIELDS["sales"]}
@@ -152,9 +162,12 @@ def ingest(db: Session, store: Store, payload: WebhookPayload) -> WebhookResult:
     reasons: dict[int, list[str]] = {}
     for error in result.errors:
         reasons.setdefault(row_to_bill[error.row_number], []).append(error.reason)
-    inserted = insert_bills(db, ctx, result.good, upload_id=None, source="webhook")
-
     good_bills = {(row["branch_id"], row["bill_no"]) for row in result.good}
+    if dry_run:
+        inserted = good_bills
+    else:
+        inserted = insert_bills(db, ctx, result.good, upload_id=None, source="webhook")
+
     return WebhookResult(
         received=len(payload.bills),
         accepted=len(inserted),
@@ -168,3 +181,105 @@ def ingest(db: Session, store: Store, payload: WebhookPayload) -> WebhookResult:
             for i, r in sorted(reasons.items())
         ],
     )
+
+
+def existing_bills(db: Session, store_id: uuid.UUID, payload: WebhookPayload) -> set[tuple]:
+    """(branch_code, bill_no) pairs of this request that are already saved."""
+    branches = {
+        code.upper(): branch_id
+        for branch_id, code in db.execute(
+            select(Branch.id, Branch.code).where(Branch.store_id == store_id)
+        )
+    }
+    wanted = {
+        (branches[b.branch_code.upper()], b.bill_no): (b.branch_code, b.bill_no)
+        for b in payload.bills
+        if b.branch_code.upper() in branches
+    }
+    if not wanted:
+        return set()
+    found = db.execute(
+        select(Bill.branch_id, Bill.bill_no).where(
+            Bill.store_id == store_id, tuple_(Bill.branch_id, Bill.bill_no).in_(list(wanted))
+        )
+    )
+    return {wanted[tuple(row)] for row in found}
+
+
+def rate_limited(db: Session, store_id: uuid.UUID) -> bool:
+    since = datetime.now(UTC) - timedelta(minutes=1)
+    recent = db.scalar(
+        select(func.count())
+        .select_from(WebhookEvent)
+        .where(WebhookEvent.store_id == store_id, WebhookEvent.received_at >= since)
+    )
+    return recent >= settings.webhook_rate_per_minute
+
+
+def _apply(event: WebhookEvent, result: WebhookResult) -> None:
+    event.accepted = result.accepted
+    event.duplicates = result.duplicates
+    event.rejected = [r.model_dump() for r in result.rejected]
+    event.processed_at = datetime.now(UTC)
+    event.error = None
+    if event.is_test:
+        event.status = "test"
+    else:
+        event.status = "rejected" if result.rejected else "done"
+
+
+def run_test_event(db: Session, store: Store, event: WebhookEvent) -> WebhookResult:
+    """A test sale is checked like a real one, but nothing is saved."""
+    payload = WebhookPayload.model_validate(event.payload)
+    result = ingest(db, store, payload, dry_run=True)
+    event.attempts += 1
+    _apply(event, result)
+    return result
+
+
+def process_event(event_id: uuid.UUID) -> None:
+    """Background task: load one queued event. Errors are kept on the event for a retry."""
+    with SessionLocal() as db:
+        event = db.get(WebhookEvent, event_id, with_for_update={"skip_locked": True})
+        if event is None or event.status not in ("queued", "failed"):
+            return
+        event.status = "processing"
+        event.attempts += 1
+        db.commit()
+        try:
+            store = db.get(Store, event.store_id)
+            payload = WebhookPayload.model_validate(event.payload)
+            result = ingest(db, store, payload)
+            _apply(event, result)
+            if result.accepted:
+                mark_stale(db, store.id, reason="webhook")
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            log.exception("Webhook event %s failed", event_id)
+            event = db.get(WebhookEvent, event_id)
+            event.status = "failed"
+            event.error = f"{type(exc).__name__}: {exc}"[:2000]
+            event.processed_at = datetime.now(UTC)
+            db.commit()
+
+
+def process_waiting_events(older_than_seconds: int = 60) -> int:
+    """Safety net for the scheduler: load events whose background task never ran."""
+    cutoff = datetime.now(UTC) - timedelta(seconds=older_than_seconds)
+    with SessionLocal() as db:
+        ids = list(
+            db.scalars(
+                select(WebhookEvent.id)
+                .where(WebhookEvent.status == "queued", WebhookEvent.received_at < cutoff)
+                .order_by(WebhookEvent.received_at)
+                .limit(100)
+            )
+        )
+    for event_id in ids:
+        process_event(event_id)
+    return len(ids)
+
+
+def payload_json(payload: WebhookPayload) -> dict[str, Any]:
+    return payload.model_dump(mode="json")

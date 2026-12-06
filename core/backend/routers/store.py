@@ -3,11 +3,14 @@
 Every query is limited to the logged-in user's own store (store_id from the token user).
 """
 
+import json
+import time
 import uuid
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status
-from sqlalchemy import delete, select
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
+from sqlalchemy import delete, func, select
 
 from core.backend.access import user_branch_ids
 from core.backend.audit import audit
@@ -23,8 +26,10 @@ from core.backend.models import (
     UserAppAccess,
     UserBranchAccess,
     UserPermission,
+    WebhookEvent,
     WebhookKey,
 )
+from core.backend.routers.webhook import receive
 from core.backend.schemas import (
     BranchIn,
     BranchOut,
@@ -37,12 +42,13 @@ from core.backend.schemas import (
     UserAccessIn,
     UserAccessOut,
     UserUpdate,
+    WebhookEventOut,
     WebhookKeyCreated,
-    WebhookKeyIn,
     WebhookKeyOut,
+    WebhookStatusOut,
 )
 from core.backend.users import invite_user, store_user_out
-from core.backend.webhook import key_secret, new_key_id
+from core.backend.webhook import INGEST_PATH, key_secret, new_key_id, process_event, sign
 
 router = APIRouter(prefix="/store", tags=["store"])
 
@@ -274,49 +280,146 @@ def set_access(
     return _access_out(db, user)
 
 
-# ---------- POS webhook keys ----------
-
-WEBHOOK_PATH = "/api/v1/webhooks/pos/sales"
+# ---------- POS webhook ----------
 
 
-@router.get("/webhook-keys")
-def list_webhook_keys(store: ActiveStore, admin: StoreAdmin, db: DbSession) -> list[WebhookKeyOut]:
-    keys = db.scalars(
-        select(WebhookKey).where(WebhookKey.store_id == store.id).order_by(WebhookKey.created_at)
+def _active_key(db: DbSession, store_id: uuid.UUID) -> WebhookKey | None:
+    return db.scalar(
+        select(WebhookKey)
+        .where(WebhookKey.store_id == store_id, WebhookKey.revoked_at.is_(None))
+        .order_by(WebhookKey.created_at.desc())
     )
-    return [WebhookKeyOut.model_validate(k) for k in keys]
 
 
-@router.post("/webhook-keys", status_code=status.HTTP_201_CREATED)
-def create_webhook_key(
-    body: WebhookKeyIn, store: ActiveStore, admin: StoreAdmin, db: DbSession
-) -> WebhookKeyCreated:
-    """Create a key for the POS. The secret is shown only in this reply."""
+def _require_webhook_on() -> None:
     if not settings.webhook_signing_secret:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "The POS webhook is not set up on this server."
         )
-    key = WebhookKey(store_id=store.id, key_id=new_key_id(), label=body.label, created_by=admin.id)
+
+
+@router.get("/webhook")
+def webhook_status(store: ActiveStore, admin: StoreAdmin, db: DbSession) -> WebhookStatusOut:
+    """Connection status for the settings page."""
+    key = _active_key(db, store.id)
+    today = datetime.now(ZoneInfo(store.timezone)).replace(hour=0, minute=0, second=0)
+    real = (WebhookEvent.store_id == store.id, WebhookEvent.is_test.is_(False))
+    last_sale = db.scalar(
+        select(func.max(WebhookEvent.received_at)).where(
+            *real, WebhookEvent.status.in_(("done", "rejected"))
+        )
+    )
+    events_today = db.scalar(
+        select(func.count())
+        .select_from(WebhookEvent)
+        .where(*real, WebhookEvent.received_at >= today)
+    )
+    problems = db.scalars(
+        select(WebhookEvent)
+        .where(*real, WebhookEvent.status.in_(("failed", "rejected")))
+        .order_by(WebhookEvent.received_at.desc())
+        .limit(20)
+    )
+    return WebhookStatusOut(
+        enabled=bool(settings.webhook_signing_secret),
+        key=WebhookKeyOut.model_validate(key) if key else None,
+        endpoint=INGEST_PATH,
+        connected=key is not None and last_sale is not None,
+        last_sale_at=last_sale,
+        events_today=events_today,
+        problems=[WebhookEventOut.model_validate(e) for e in problems],
+    )
+
+
+@router.post("/webhook/rotate", status_code=status.HTTP_201_CREATED)
+def rotate_webhook_key(store: ActiveStore, admin: StoreAdmin, db: DbSession) -> WebhookKeyCreated:
+    """Make a new key; the old one stops working at once. The secret is shown only here."""
+    _require_webhook_on()
+    old = _active_key(db, store.id)
+    if old:
+        old.revoked_at = datetime.now(UTC)
+    key = WebhookKey(store_id=store.id, key_id=new_key_id(), label="POS", created_by=admin.id)
     db.add(key)
     db.flush()
-    audit(db, "webhook.key_created", admin, store.id, key_id=key.key_id, label=key.label)
+    action = "webhook.key_rotated" if old else "webhook.key_created"
+    old_key_id = old.key_id if old else None
+    audit(db, action, admin, store.id, key_id=key.key_id, old_key_id=old_key_id)
     db.commit()
     return WebhookKeyCreated(
         **WebhookKeyOut.model_validate(key).model_dump(),
         secret=key_secret(key.key_id),
-        endpoint=WEBHOOK_PATH,
+        endpoint=INGEST_PATH,
     )
 
 
-@router.post("/webhook-keys/{key_id}/revoke")
-def revoke_webhook_key(
-    key_id: uuid.UUID, store: ActiveStore, admin: StoreAdmin, db: DbSession
-) -> WebhookKeyOut:
-    key = db.get(WebhookKey, key_id)
-    if key is None or key.store_id != store.id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Key not found.")
-    if key.revoked_at is None:
-        key.revoked_at = datetime.now(UTC)
-        audit(db, "webhook.key_revoked", admin, store.id, key_id=key.key_id)
-        db.commit()
-    return WebhookKeyOut.model_validate(key)
+@router.post("/webhook/revoke")
+def revoke_webhook_key(store: ActiveStore, admin: StoreAdmin, db: DbSession) -> Message:
+    key = _active_key(db, store.id)
+    if key is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no active key.")
+    key.revoked_at = datetime.now(UTC)
+    audit(db, "webhook.key_revoked", admin, store.id, key_id=key.key_id)
+    db.commit()
+    return Message(message="The key no longer works. Make a new key to connect again.")
+
+
+@router.post("/webhook/test")
+def send_test_sale(store: ActiveStore, admin: StoreAdmin, db: DbSession) -> dict:
+    """Send a signed test sale through the real ingest checks. Nothing is saved."""
+    _require_webhook_on()
+    key = _active_key(db, store.id)
+    if key is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Make a key first.")
+    branch = db.scalar(select(Branch).where(Branch.store_id == store.id).order_by(Branch.code))
+    if branch is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Add a branch first.")
+    test_bill = {
+        "branch_code": branch.code,
+        "bill_no": "TEST-" + uuid.uuid4().hex[:8].upper(),
+        "sold_at": datetime.now(UTC).isoformat(),
+        "lines": [{"sku": "TEST-1", "product": "Test item", "qty": 1, "unit_price": 1}],
+    }
+    body = json.dumps({"test": True, "bills": [test_bill]}).encode()
+    timestamp = str(int(time.time()))
+    signature = sign(key_secret(key.key_id), timestamp, body)
+    _, reply, _ = receive(key.key_id, timestamp, signature, body)
+    return reply
+
+
+@router.get("/webhook/events")
+def list_webhook_events(
+    store: ActiveStore,
+    admin: StoreAdmin,
+    db: DbSession,
+    status_filter: str | None = Query(default=None, alias="status"),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> list[WebhookEventOut]:
+    query = (
+        select(WebhookEvent)
+        .where(WebhookEvent.store_id == store.id)
+        .order_by(WebhookEvent.received_at.desc())
+        .limit(limit)
+    )
+    if status_filter:
+        query = query.where(WebhookEvent.status == status_filter)
+    return [WebhookEventOut.model_validate(e) for e in db.scalars(query)]
+
+
+@router.post("/webhook/events/{event_id}/retry", status_code=status.HTTP_202_ACCEPTED)
+def retry_webhook_event(
+    event_id: uuid.UUID,
+    store: ActiveStore,
+    admin: StoreAdmin,
+    db: DbSession,
+    background: BackgroundTasks,
+) -> WebhookEventOut:
+    event = db.get(WebhookEvent, event_id)
+    if event is None or event.store_id != store.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found.")
+    if event.status != "failed":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Only failed events can be retried.")
+    event.status = "queued"
+    audit(db, "webhook.event_retried", admin, store.id, event_id=event.id)
+    db.commit()
+    background.add_task(process_event, event.id)
+    return WebhookEventOut.model_validate(event)
