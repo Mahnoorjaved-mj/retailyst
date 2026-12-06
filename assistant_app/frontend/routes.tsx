@@ -14,6 +14,6 @@ export const assistantApp: AppInfo = {
 export const assistantRoutes: RouteObject[] = [
   {
     path: "assistant",
-    lazy: async () => ({ Component: (await import("./pages/AssistantHomePage")).default }),
+    lazy: async () => ({ Component: (await import("./pages/ChatPage")).default }),
   },
 ];
