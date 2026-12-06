@@ -1,0 +1,48 @@
+# Decision Records
+
+Purpose: List of architecture decision records (ADRs) for Retailyst and a template for new ones.
+
+An ADR records one important technical choice: what we chose and why. We do not edit old ADRs. If a choice changes, we write a new ADR and mark the old one "Replaced by 00XX".
+
+## List
+
+| No. | Title | Status |
+|-----|-------|--------|
+| [0001](0001-modular-monolith.md) | Modular monolith | Accepted |
+| [0002](0002-folders-by-app.md) | Folders by app | Accepted |
+| [0003](0003-neon-postgres.md) | Neon PostgreSQL | Accepted |
+| [0004](0004-free-tools-only.md) | Free tools only | Accepted |
+| [0005](0005-no-docker-no-redis-at-start.md) | No Docker and no Redis at the start | Accepted |
+| [0006](0006-gemini-and-groq-free-llms.md) | Gemini and Groq free LLMs | Accepted |
+| [0007](0007-deploy-at-the-end.md) | Deploy at the end | Accepted |
+| [0008](0008-core-folder-name.md) | Core folder name | Accepted |
+
+App-level choices (for one app only) go in that app's `docs/decisions.md`, not here.
+
+## How to add one
+
+1. Copy the template below into a new file `NNNN-short-title.md` (next free number).
+2. Fill every section in short sentences.
+3. Add a row to the list above.
+4. Open a pull request. A teammate reviews it.
+
+## Template
+
+```markdown
+# NNNN – Short title
+
+Date: YYYY-MM-DD
+Status: Proposed | Accepted | Replaced by NNNN
+
+## Context
+What problem or question do we face?
+
+## Decision
+What did we choose?
+
+## Why
+Main reasons. Other options we looked at.
+
+## Consequences
+What becomes easier, what becomes harder, what we must watch.
+```
