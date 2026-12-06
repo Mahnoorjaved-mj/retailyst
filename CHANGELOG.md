@@ -4,6 +4,24 @@ Purpose: Record what was added or changed in each phase of Retailyst.
 
 Add a new entry at the top at the end of each phase.
 
+## Phase 3 – POS webhook and Assortment (finished early on 7 Dec 2026)
+
+### Added
+
+- POS webhook `POST /api/v1/ingest/sales`: HMAC-SHA256 over timestamp and body, 5-minute replay window, one key per store with **Rotate key**, raw requests saved in `webhook_events` and loaded in the background (202), duplicates answered with `200 {"duplicate": true}`, 1 MB limit, per-store rate limit in the database, retry for failed events, **Send test sale** (ADR 0013).
+- POS webhook settings page (connection status, last sale, requests today, problems) and the store guide `core/docs/pos-webhook.md` with Python and JavaScript examples.
+- `tools/pos_simulator.py` with `--store-key-id`, `--secret`, `--url`, `--rate`, `--count`, `--branch`, `--bad`, `--duplicate`.
+- Stale flags (`store_app_state`) and APScheduler jobs: Assortment reruns every 15 minutes for stale stores; waiting webhook events are loaded every minute (ADR 0014).
+- Assortment app: baskets, FP-Growth (Apriori baseline), rules, modes Strong / Medium / All and Expert, recommendations, bundles, shelf suggestions, branch comparison, seasonal view, CSV and Excel export, read-only tools for the AI Assistant, storage caps (ADR 0015).
+- Assortment screens (7 tabs, branch picker, bar and line charts) and app taglines in the sidebar and headers.
+- `model_runs` table and `ml/eval/assortment_eval.py` (HitRate@5, Precision@5, Recall@5, FP-Growth vs Apriori time).
+- `tools/setup_demo.py` (demo store "Al-Noor Mart") and a 6-month demo data set with promotions, price and cost changes, low stock and dead stock.
+- Migrations 0004–0007.
+
+### Changed
+
+- Unit tests run without a database; database tests are skipped with a clear reason. Test clean-up uses one `TRUNCATE`.
+
 ## Clean root (6 Dec 2026)
 
 ### Changed

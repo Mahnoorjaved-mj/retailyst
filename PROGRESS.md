@@ -4,9 +4,53 @@ Purpose: what is done, what is next, and open questions. Update it at the end of
 
 ## Current phase
 
-**Phase 2 – Platform core and Data Hub (14–27 Dec 2026)**: done on 6 Dec 2026 (early).
+**Phase 3 – POS webhook and Assortment (28 Dec 2026 – 10 Jan 2027)**: done on 7 Dec 2026 (early).
 
-Phase 1 – Setup: done on 6 Dec 2026.
+Phase 2 – Platform core and Data Hub: done on 6 Dec 2026. Phase 1 – Setup: done on 6 Dec 2026.
+
+**Rule: at the end of every phase, run `python tools/build_docs_pdf.py` and commit the updated PDFs.**
+
+## Phase 3 checklist
+
+Part A – POS webhook
+- [x] `POST /api/v1/ingest/sales`, key ID header, signed timestamp (5 minutes), constant-time compare
+- [x] One key per store, shown once, **Rotate key**; secret derived, never stored (ADR 0013)
+- [x] Same checks and loading code as file uploads (`validate_sales`, `insert_bills`)
+- [x] Duplicate bills saved once; repeated request → `200 {"duplicate": true}`
+- [x] Refunds and voids (`is_refund`, negative quantity)
+- [x] Saved in `webhook_events`, 202, loaded in the background; failed events keep the error and can be retried
+- [x] 1 MB limit; 120 requests per store per minute (database, no Redis)
+- [x] Settings page: connected, last sale, requests today, problems, **Send test sale**
+- [x] `tools/pos_simulator.py` with all options; `tools/README.md`
+- [x] Store guide `core/docs/pos-webhook.md` (Python and JavaScript), linked from README and INTEGRATIONS
+- [x] Tests: signature, old timestamp, unknown key, rotated key, duplicate, refund, bad rows, body too large, rate limit, background load, retry, isolation
+
+Part B – Reruns
+- [x] `store_app_state` stale flags from uploads and the webhook (ADR 0014)
+- [x] APScheduler in the API: Assortment every 15 minutes for stale stores; one run at a time; "Run analysis now"
+- [x] Runs saved in `assoc_runs`
+
+Part C – Assortment
+- [x] C1 old dashboard: **not available** (placeholder not replaced) → built from scratch
+- [x] C2 tables `assoc_runs`, `assoc_rules`, `assoc_itemsets`, `model_runs`; caps 5,000 rules, 1,000 item sets, last 3 runs (ADR 0015)
+- [x] C3 baskets, FP-Growth + Apriori, rules, modes, recommendations, bundles, shelf, branch comparison, seasonal, `tools.py`
+- [x] C4 API with feature checks and CSV / Excel export
+- [x] C5 screens (7 tabs, branch picker, charts, all states, tabs hidden when a feature is off)
+- [x] C6 taglines for all four apps
+- [x] C7 evaluation saved in `model_runs` and `results.md`
+- [x] C8 tests (mining on hand-made data, modes, not enough data, refunds, feature off, isolation, stale + job, caps, Vitest)
+
+## Phase 3 demo results (7 Dec 2026, Neon)
+
+| Step | Result |
+|------|--------|
+| Demo data (6 months, seed 42) | 167,174 sales rows → 167,162 loaded, 12 rejected; 49,265 bills; 300 products; 900 stock rows |
+| First Assortment run | 49,019 bills, 112 products, **47 rules**, 2.0 s |
+| POS simulator (60 bills, 1 per second) | 60 accepted (202), 3 duplicates (200), 2 bad bills rejected with reasons; status "Connected", 63 requests today |
+| Rerun after new sales | 49,077 bills (+58), 47 rules, 1.3 s; stale flag on before, off after |
+| Evaluation | HitRate@5 0.228 (FP-Growth rules) vs 0.170 (most popular), **+34%**; with popular fill-in 0.263; FP-Growth 1.38 s vs Apriori 5.91 s |
+
+Report: [docs/reports/phase-3.md](docs/reports/phase-3.md).
 
 ## Phase 2 checklist
 
@@ -94,6 +138,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 | Date | Note |
 |---|---|
+| 2026-12-07 | Phase 3 finished: POS webhook (queue, rotate, retry, status page, simulator, guide), stale flags and scheduler, Assortment app with 7 screens, evaluation (+34% HitRate@5 over the baseline). Neon set up: databases `retailyst` and `retailyst_test` (empty default `neondb` removed). |
 | 2026-12-06 | Clean root done (ADR 0012) and app folders renamed to `*_app`. 113 backend tests, 8 frontend tests, lint and build pass; backend and frontend started and checked. |
 | 2026-12-06 | Phase 2 finished: platform core (stores, branches, users, access, invites) and Data Hub. 113 backend tests and 8 frontend tests pass; CI green. Demo data numbers above. |
 | 2026-12-06 | Fixed in Phase 2 Step 0 / during Phase 2: an early CI run failed because `pandas` was added to `requirements.txt` one commit after the code that needs it, and migration 0003 had an import-order lint error. Both fixed; rule now: run the full repo checks before every push. |
@@ -102,7 +147,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 ## Next
 
-**Phase 3 – Assortment + webhook (28 Dec 2026 – 10 Jan 2027).**
+**Phase 4 – Stock (11–24 Jan 2027)**, then Phase 5 (Pricing, AI Assistant, home page) and Phase 6 (FYP-1 readiness).
 
 ## Open questions
 
@@ -116,4 +161,8 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 | 6 | Product matching compares names only inside the same category. Check with real store data in the pilot whether cross-category duplicates happen. | 2026-12-06 | Team |
 | 7 | A fresh 118,000-row sales upload takes about 40 s locally (more on Neon). Use PostgreSQL `COPY` if real stores need faster uploads? | 2026-12-06 | Team |
 | 8 | Defaults: all four apps on for a new store; `assistant.daily_brief` and `assistant.whatsapp` off. Confirm this is what the team wants. | 2026-12-06 | Team |
-| 9 | Tests and the demo upload ran on a local PostgreSQL 16, because no Neon `.env` exists on this PC yet. Run `pytest` once against the Neon test branch after setting it up. | 2026-12-06 | Mahnoor |
+| 9 | Done: `.env` now points to Neon (`retailyst`, `retailyst_test`); tests and the demo ran on Neon. | 2026-12-06 | Mahnoor |
+| 10 | The old Assortment dashboard path was never given, so Assortment was built from scratch. Share it if parts should still be compared or reused. | 2026-12-07 | Team |
+| 11 | Webhook signature signs `timestamp.body` (not only the body) and secrets are derived, not stored. Both are stronger than the first plan (ADR 0013). Confirm with the team. | 2026-12-07 | Team |
+| 12 | Neon project is in us-east-2: every query from Pakistan is slow (full test suite takes a long time, simulator minute took ~6 minutes). Move to a closer region (e.g. Singapore) before the demo? | 2026-12-07 | Mahnoor |
+| 13 | The scheduler runs inside the API: use one worker (ADR 0014). | 2026-12-07 | Team |

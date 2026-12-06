@@ -18,10 +18,10 @@ Purpose: Define when the Assortment app is done and how we measure it.
 
 ## Evaluation targets
 
-| Metric | Target | Result (demo data, 2026-12-07) |
+| Metric | Target | Result (6-month demo data, 49,019 bills, 2026-12-07) |
 |--------|--------|--------------------------------|
-| HitRate@5, FP-Growth rules | Better than most-popular baseline | 0.256 vs 0.187 (+37%) |
-| HitRate@5, FP-Growth + popular fill-in | Better than baseline | 0.279 |
-| FP-Growth time vs Apriori | Faster | 0.31 s vs 1.24 s |
+| HitRate@5, FP-Growth rules | Better than most-popular baseline | 0.228 vs 0.170 (+34%) |
+| HitRate@5, FP-Growth + popular fill-in | Better than baseline | 0.263 |
+| FP-Growth time vs Apriori | Faster | 1.38 s vs 5.91 s |
 
 Details and how to rerun: [results.md](results.md). Instacart and Online Retail II numbers: to be added when the datasets are downloaded (see `ml/README.md`).

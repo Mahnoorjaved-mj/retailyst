@@ -36,7 +36,7 @@ Phase 3 confirmed: mlxtend 0.25 for FP-Growth and Apriori; Python `hmac` for web
 
 - Item sets up to 3 products. Fewer than 500 bills in the period: "not enough data".
 - Formulas: support = bills with A and B / all bills; confidence = support(A,B) / support(A); lift = confidence / support(B).
-- Result on demo data: HitRate@5 0.256 (rules) vs 0.187 (most popular); FP-Growth 0.31 s vs Apriori 1.24 s. See `assortment_app/docs/results.md`.
+- Result on the 6-month demo data (49,019 bills): HitRate@5 0.228 (rules) vs 0.170 (most popular), +34%; FP-Growth 1.38 s vs Apriori 5.91 s. See `assortment_app/docs/results.md`.
 
 ### Seasonal naive (Stock)
 

@@ -31,4 +31,4 @@ Mining can produce tens of thousands of rules. The Neon free plan has little sto
 ## Consequences
 
 - Rare pairs (below 0.5% of bills) are not shown unless Expert mode is used.
-- On the demo data (about 35,000 bills, 300 products) FP-Growth finds 262 item sets in about 0.3 seconds (see `assortment_app/docs/results.md`), far below the caps.
+- On the 6-month demo store (about 49,000 bills, 300 products) a run mines in about 2 seconds and finds 47 rules at the "All" thresholds (see `assortment_app/docs/results.md` and `PROGRESS.md`), far below the caps.
