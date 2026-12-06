@@ -124,7 +124,7 @@ Browser (React)
    |
    |  POST /api/v1/auth/login  {email, password}
    v
-FastAPI returns a JWT (access + refresh token)
+FastAPI returns a short JWT access token and a one-time refresh token (ADR 0018)
    |
    |  Every later request sends: Authorization: Bearer <access token>
    v

@@ -22,8 +22,9 @@ The store is always the logged-in user's store. It is never taken from the URL o
 | Method | Path | Who | Description |
 |--------|------|-----|-------------|
 | GET | `/health` | Public | `{status, app, version, database}`. 503 if the database is down |
-| POST | `/auth/login` | Public | `{email, password}` → `{access_token, refresh_token, token_type, expires_in, user}`. 401 wrong login (same message for both); 403 store suspended |
-| POST | `/auth/refresh` | Public | `{refresh_token}` → new token pair |
+| POST | `/auth/login` | Public | `{email, password}` → `{access_token, refresh_token, token_type, expires_in, user}`. 401 wrong login (same message for both); 403 store suspended; 429 too many failed logins (see below) |
+| POST | `/auth/refresh` | Public | `{refresh_token}` → new token pair. The old refresh token stops working. 401 if the token is unknown, used, revoked or expired. A used token sent again after 10 seconds logs out that login everywhere (ADR 0018) |
+| POST | `/auth/logout` | Public | `{refresh_token}` → 204. Revokes this login (the token and every token rotated from it). Also 204 when called again or with an unknown token |
 | GET | `/auth/me` | User | User + `store_name`, `apps` (apps the user can open) and `permissions` |
 | POST | `/auth/accept-invite` | Public | `{token, password}` (8+ characters) → logs the user in. 400 if the link is wrong, used or expired |
 | POST | `/auth/forgot-password` | Public | `{email}` → 202 with the same message for every email |
@@ -72,8 +73,9 @@ The store is always the logged-in user's store. It is never taken from the URL o
 | PUT | `/data/mappings/{kind}` | Uploader | `{mapping: {field: column}}`. 422 if a required field is missing |
 | POST | `/data/uploads` | Uploader | Multipart `kind`, `file`, optional `mapping` (JSON). 202; processed in the background |
 | GET | `/data/uploads?kind=&limit=` | Store user | Upload history |
-| GET | `/data/uploads/{id}` | Store user | Status and counts: `rows_total, rows_ok, rows_bad, rows_skipped, message` |
+| GET | `/data/uploads/{id}` | Store user | Status and counts: `rows_total, rows_ok, rows_bad, rows_skipped, message, can_retry` |
 | GET | `/data/uploads/{id}/errors.csv` | Store user | Rejected rows: row, column, reason and the original values |
+| POST | `/data/uploads/{id}/retry` | Uploader | Process a `failed` upload again from its kept file. 202. 409 if it is not failed or the file is no longer kept (`can_retry` in the upload shows this) |
 | DELETE | `/data/uploads/{id}` | Uploader | Remove every row from this upload. 409 while processing |
 | GET | `/data/readiness` | Store user | Per app: `enabled, ready, missing` |
 | GET | `/data/limits` | User | `{max_file_mb, max_rows}` |
@@ -98,6 +100,7 @@ Each app has `GET /{app}/ping`. It uses the access check (store active → app o
 | 404 | Not found **or belongs to another store** |
 | 409 | Duplicate (email, branch code) or wrong state |
 | 422 | Invalid input |
+| 429 | Too many failed logins: 5 per email or 30 per IP address in 15 minutes. Message "Too many failed logins. Try again in N minutes." and a `Retry-After` header (seconds). Also the POS webhook rate limit |
 
 ## POS webhook (Phase 3)
 

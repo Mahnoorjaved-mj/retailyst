@@ -28,13 +28,20 @@ Project-wide decisions are in [docs/decisions](../../docs/decisions/README.md).
 | 2026-12-06 | Product match threshold 90 (RapidFuzz `token_sort_ratio`, same category only); never merge automatically. | Found all 10 demo variants with no false matches. See ADR 0011. |
 | 2026-12-06 | POS webhook signed with HMAC; key secrets derived from `WEBHOOK_SIGNING_SECRET`, never stored; 5-minute timestamp window; same checks and duplicate rule as uploads. | Standard, simple for POS vendors, safe against replays and database leaks. See ADR 0013. |
 | 2026-12-06 | A merged product keeps `merged_into_id`, so later uploads with its old SKU or name go to the kept product. | Merging once is enough. |
+| 2026-12-07 | Refresh tokens are random strings stored as SHA-256 in `refresh_tokens`, rotated on every use, with reuse detection (replaces the stateless refresh token of 2026-12-06). | Logout and "log out everywhere" really work; a stolen token is useful only until the real user refreshes. See ADR 0018. |
+| 2026-12-07 | A used refresh token sent again within 10 seconds is refused without revoking the family. | Two tabs often refresh at the same moment; this must not log the user out. It gives an attacker nothing. |
+| 2026-12-07 | Logout, deactivation and password reset revoke refresh tokens. The access token (15 minutes) is not revoked. | Keeps each request free of an extra lookup; `is_active` is still checked on every request. |
+| 2026-12-07 | Tokens stay in `localStorage` for FYP-1; httpOnly cookie + CSRF for deployment. | Different origins in development and on free hosting make cookies complex now. See ADR 0018. |
+| 2026-12-07 | Login limit: 5 failed per email (since its last success) and 30 per IP in 15 minutes, stored in `login_attempts`; blocked tries are not counted. | Stops password guessing without Redis; waiting is always enough to try again. |
+| 2026-12-07 | Uploads and webhook events left running by a restart are marked `failed` at startup; upload files are kept until done (max 7 days) for **Retry**. | No upload stays in `processing` for ever, and the user does not have to find the file again. |
 
 ## Open questions
 
 | Question | When |
 |----------|------|
-| Refresh token revocation and logout everywhere | Before deployment (July 2027) |
-| httpOnly cookies instead of `localStorage` | Before deployment (July 2027) |
-| Rate limit on login attempts | Before deployment (July 2027) |
-| Resume uploads stuck in `processing` after a server restart | Before deployment |
+| Done in Phase 6: refresh token revocation and logout everywhere (ADR 0018) | – |
+| httpOnly cookies instead of `localStorage`: decided to keep `localStorage` for FYP-1, cookies for deployment (ADR 0018) | FYP-2 |
+| Done in Phase 6: rate limit on login attempts (ADR 0018) | – |
+| Done in Phase 6: uploads stuck after a restart become `failed` with **Retry** (ADR 0018) | – |
+| Real client IP behind a proxy (trusted header) for the login limit | FYP-2 (deployment) |
 | Undo a product merge | FYP-2 |

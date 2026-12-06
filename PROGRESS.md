@@ -153,11 +153,11 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 | # | Question | Raised | Owner |
 |---|---|---|---|
-| 1 | Refresh tokens are stateless, so logout does not revoke them. Store them in the database (rotation + revoke) before deployment? | 2026-12-06 | Team |
-| 2 | Tokens are in browser `localStorage`. Move to httpOnly cookies before deployment? | 2026-12-06 | Team |
-| 3 | Login has no rate limit yet. Add a simple per-email limit in the database (no Redis)? | 2026-12-06 | Team |
+| 1 | Done in Phase 6 (see ADR 0018): refresh tokens are stored in the database (`refresh_tokens`) with rotation and reuse detection; logout, deactivation and password reset revoke them. | 2026-12-06 | Team |
+| 2 | Done in Phase 6 (see ADR 0018): keep `localStorage` for FYP-1 (short access tokens, rotation, reuse detection); httpOnly cookie + CSRF planned for FYP-2 / deployment. | 2026-12-06 | Team |
+| 3 | Done in Phase 6 (see ADR 0018): login limit in the database (`login_attempts`), 5 failed per email and 30 per IP in 15 minutes → 429. Real IP behind a proxy: FYP-2. | 2026-12-06 | Team |
 | 4 | Done: the CI badge uses `Mahnoorjaved-mj` (from `git remote -v`). | 2026-12-06 | Mahnoor |
-| 5 | Uploads run as FastAPI background tasks. If the server restarts during processing, the upload stays in `processing`. Add a "retry" or a startup clean-up before deployment? | 2026-12-06 | Team |
+| 5 | Done in Phase 6 (see ADR 0018): at startup, stuck uploads and webhook events become `failed`; the upload file is kept in `upload_files` (max 7 days) and **Retry** processes it again. | 2026-12-06 | Team |
 | 6 | Product matching compares names only inside the same category. Check with real store data in the pilot whether cross-category duplicates happen. | 2026-12-06 | Team |
 | 7 | A fresh 118,000-row sales upload takes about 40 s locally (more on Neon). Use PostgreSQL `COPY` if real stores need faster uploads? | 2026-12-06 | Team |
 | 8 | Defaults: all four apps on for a new store; `assistant.daily_brief` and `assistant.whatsapp` off. Confirm this is what the team wants. | 2026-12-06 | Team |

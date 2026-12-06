@@ -28,6 +28,7 @@ Core holds everything the four apps share: login, stores, branches, users, app s
 | Data Hub: CSV/Excel upload, column mapping, data checks, product name matching, upload report | 2 |
 | POS sales webhook with HMAC signature and duplicate-bill protection | 3 |
 | POS simulator (`tools/pos_simulator.py`) | 3 |
+| Refresh token rotation, real logout, login rate limit, upload Retry after a restart | 6 |
 
 ## How it works
 
@@ -133,9 +134,20 @@ Core holds everything the four apps share: login, stores, branches, users, app s
 - The settings page shows the connection, the last sale, requests today and problems (with **Retry**), and has **Send test sale** and **Rotate key**.
 - Test it with `tools/pos_simulator.py`.
 
+## Security (Phase 6)
+
+Details and reasons: [ADR 0018](../../docs/decisions/0018-token-storage.md).
+
+- **Refresh tokens** are random strings saved (as SHA-256) in `refresh_tokens`. Each refresh gives a new pair; the old refresh token stops working. A used token sent again later revokes that whole login (possible theft). **Log out** revokes the login on the server. Deactivating a user or resetting the password logs the user out everywhere.
+- **Tokens** stay in `localStorage` for FYP-1. httpOnly cookies are planned for deployment (FYP-2).
+- **Login limit:** 5 failed logins per email or 30 per IP address in 15 minutes, then 429 with "Try again in N minutes." Counted in `login_attempts` (no Redis). Behind a proxy the IP must come from a trusted header (FYP-2).
+- **Restart clean-up:** when the API starts, uploads still `pending` or `processing` become `failed` with "The server restarted while this file was processing. Click Retry." Webhook events still `processing` become `failed` (they have **Retry** too).
+- **Upload Retry:** the file is kept in `upload_files` until the upload is done. A failed upload shows **Retry** in Upload history and on the report page. Kept files are deleted after 7 days.
+- **Route test:** `tests/test_route_access.py` fails if a route works without login (except login, refresh, logout, invite, password reset, health and the POS webhook) or takes `store_id` from the request outside the Super Admin routes.
+
 ## Phase
 
-Built in Phase 1 (setup and login) and Phase 2 (platform and Data Hub). Webhook in Phase 3.
+Built in Phase 1 (setup and login) and Phase 2 (platform and Data Hub). Webhook in Phase 3. Security fixes in Phase 6.
 
 ## Other docs
 
