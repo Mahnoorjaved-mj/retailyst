@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from core.backend.access import AccessDenied, check_access, openable_apps
 from core.backend.deps import require_access
+from core.backend.main import app as main_app
 from core.backend.models import (
     Role,
     StoreApp,
@@ -16,7 +17,6 @@ from core.backend.models import (
     UserAppAccess,
     UserBranchAccess,
 )
-from main import app as main_app
 from tests.helpers import login_headers
 
 # A tiny app with one route that uses every check, including the branch check.

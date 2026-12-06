@@ -1,4 +1,4 @@
-"""AI Assistant app API. Mounted at /api/v1/assistant in main.py."""
+"""AI Assistant app API. Mounted at /api/v1/assistant in core/backend/main.py."""
 
 from typing import Annotated
 

@@ -38,9 +38,9 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from core.backend import email as email_module  # noqa: E402
 from core.backend.database import Base, SessionLocal, engine  # noqa: E402
+from core.backend.main import app  # noqa: E402
 from core.backend.models import Branch, Role, Store, User  # noqa: E402
 from core.backend.security import hash_password  # noqa: E402
-from main import app  # noqa: E402
 from tests.helpers import PASSWORD  # noqa: E402
 
 

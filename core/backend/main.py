@@ -1,4 +1,4 @@
-"""FastAPI entry point. Run with: uvicorn main:app --reload"""
+"""FastAPI entry point. Run from the repo root with: uvicorn core.backend.main:app --reload"""
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware

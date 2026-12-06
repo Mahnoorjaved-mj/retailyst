@@ -1,4 +1,4 @@
-"""Stock app API. Mounted at /api/v1/stock in main.py."""
+"""Stock app API. Mounted at /api/v1/stock in core/backend/main.py."""
 
 from typing import Annotated
 

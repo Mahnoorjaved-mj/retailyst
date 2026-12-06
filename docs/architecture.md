@@ -4,7 +4,7 @@ Purpose: Describe how Retailyst is built, where code lives and how a request mov
 
 ## Style: modular monolith
 
-- One backend: FastAPI. Entry file is `main.py` at the repo root.
+- One backend: FastAPI. Entry file is `core/backend/main.py` (run `uvicorn core.backend.main:app`).
 - One frontend: React + Vite. Vite root is `core/frontend`.
 - One database: PostgreSQL on Neon.
 - Code is split by app (core, assortment, stock, pricing, assistant), not by layer.
@@ -47,7 +47,7 @@ The parent folder is `core/`, not `platform/`. See [decisions/0008-core-folder-n
 
 | Side | How |
 |------|-----|
-| Backend | Each app has `backend/router.py`. `main.py` includes it under `/api/v1/<app>`. |
+| Backend | Each app has `backend/router.py`. `core/backend/main.py` includes it under `/api/v1/<app>`. |
 | Frontend | Each app exports its routes from `frontend/routes.tsx`. Core mounts them in its router. |
 | Aliases | `@core`, `@shared`, `@assortment`, `@stock`, `@pricing`, `@assistant` point to the matching `frontend/` folders. |
 

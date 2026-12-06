@@ -128,7 +128,7 @@ FastAPI returns a JWT (access + refresh token)
    |
    |  Every later request sends: Authorization: Bearer <access token>
    v
-FastAPI (main.py)
+FastAPI (core/backend/main.py)
    |
    v
 Access check
@@ -278,7 +278,7 @@ It is safe to run again. It does nothing if the user already exists.
 ### 8. Run the backend
 
 ```powershell
-uvicorn main:app --reload
+uvicorn core.backend.main:app --reload
 ```
 
 - API: http://localhost:8000

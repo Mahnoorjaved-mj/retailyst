@@ -50,7 +50,7 @@ python -m core.scripts.seed_super_admin
 Start the backend:
 
 ```powershell
-uvicorn main:app --reload
+uvicorn core.backend.main:app --reload
 ```
 
 - API: http://localhost:8000
@@ -122,7 +122,7 @@ Stop-Process -Id <OwningProcess>
 Or run the backend on another port:
 
 ```powershell
-uvicorn main:app --reload --port 8001
+uvicorn core.backend.main:app --reload --port 8001
 ```
 
 If you change the backend port, also change `VITE_API_URL` in `.env`.

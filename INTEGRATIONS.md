@@ -60,7 +60,7 @@ Keep `sslmode=require` at the end. A URL starting with `postgresql://` is change
 
 ```powershell
 alembic upgrade head
-uvicorn main:app --reload
+uvicorn core.backend.main:app --reload
 ```
 
 Open http://localhost:8000/api/v1/health. `database` should be ok.
@@ -161,7 +161,7 @@ Needed in July 2027. Exact providers: To be decided in July 2027.
 | Part | Options | Outline |
 |------|---------|---------|
 | Frontend | Vercel or Netlify | Sign in with GitHub, import the repo, build with `npm run build`, set `VITE_API_URL` to the backend URL. |
-| Backend | Render or Koyeb | Sign in with GitHub, create a web service from the repo, install with `pip install -r requirements.txt`, start with `uvicorn main:app --host 0.0.0.0 --port <port>`, copy all backend env vars. |
+| Backend | Render or Koyeb | Sign in with GitHub, create a web service from the repo, install with `pip install -r requirements.txt`, start with `uvicorn core.backend.main:app --host 0.0.0.0 --port <port>`, copy all backend env vars. |
 | Database | Neon | Already in the cloud. Use the main branch URL. |
 
 Before going live: set `ENV=production`, set real `CORS_ORIGINS`, and review token storage (see [core decisions](core/docs/decisions.md)).
