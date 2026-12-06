@@ -380,6 +380,21 @@ GitHub Actions runs the same checks on every pull request and on every push to `
 | [INTEGRATIONS.md](INTEGRATIONS.md) | External services and how to set them up |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each phase |
 
+## Documentation (PDF)
+
+Readable PDFs built from the Markdown docs (`python tools/build_docs_pdf.py`, updated at the end of every phase):
+
+| PDF | Contents |
+|-----|----------|
+| [Retailyst-Project.pdf](docs/pdf/Retailyst-Project.pdf) | README, overview, architecture, setup, conventions, database, algorithms, roadmap, progress, integrations, changelog, decision records |
+| [Retailyst-Core-Platform.pdf](docs/pdf/Retailyst-Core-Platform.pdf) | Core platform docs and POS webhook guide |
+| [Retailyst-Assortment.pdf](docs/pdf/Retailyst-Assortment.pdf) | Assortment app |
+| [Retailyst-Stock.pdf](docs/pdf/Retailyst-Stock.pdf) | Stock app |
+| [Retailyst-Pricing.pdf](docs/pdf/Retailyst-Pricing.pdf) | Pricing app |
+| [Retailyst-AI-Assistant.pdf](docs/pdf/Retailyst-AI-Assistant.pdf) | AI Assistant app |
+| [Retailyst-Integration-Guide.pdf](docs/pdf/Retailyst-Integration-Guide.pdf) | Everything that must be set up by hand |
+| [Retailyst-Phase-Reports.pdf](docs/pdf/Retailyst-Phase-Reports.pdf) | Phase reports |
+
 ## Roadmap and status
 
 ### FYP-1

@@ -75,3 +75,9 @@ Run these before you open a pull request. CI runs them too.
 - Every app keeps five files in `docs/`: README, decisions, criteria, api, integrations.
 - Short sentences, tables and lists.
 - Write "To be decided in Phase X" when something is not decided yet.
+
+## Docs as PDF
+
+- The Markdown files are the source. PDFs are built from them into `docs/pdf/`.
+- **At the end of every phase, run `python tools/build_docs_pdf.py` and commit the updated PDFs.**
+- CI builds the PDFs as a check (`--check`) but does not commit them.
