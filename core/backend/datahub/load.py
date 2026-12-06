@@ -31,7 +31,7 @@ class ProductResolver:
     A merged product points to the product that was kept, so old names still land there.
     """
 
-    def __init__(self, db: Session, store_id: uuid.UUID, upload_id: uuid.UUID):
+    def __init__(self, db: Session, store_id: uuid.UUID, upload_id: uuid.UUID | None):
         self.db = db
         self.store_id = store_id
         self.upload_id = upload_id
@@ -112,11 +112,28 @@ class ProductResolver:
 def load_sales(
     db: Session, ctx: Context, upload_id: uuid.UUID, rows: list[dict]
 ) -> tuple[int, int]:
+    inserted = insert_bills(db, ctx, rows, upload_id=upload_id, source="upload")
+    loaded = sum(1 for row in rows if (row["branch_id"], row["bill_no"]) in inserted)
+    return loaded, len(rows) - loaded
+
+
+def insert_bills(
+    db: Session,
+    ctx: Context,
+    rows: list[dict],
+    upload_id: uuid.UUID | None,
+    source: str,
+) -> set[tuple]:
+    """Save checked sales lines as bills. Returns the (branch_id, bill_no) keys saved now.
+
+    Bills that already exist (same store, branch and bill number) are skipped. Used by
+    uploads and by the POS webhook, so both have the same duplicate protection.
+    """
     bills: dict[tuple, list[dict]] = defaultdict(list)
     for row in rows:
         bills[(row["branch_id"], row["bill_no"])].append(row)
     if not bills:
-        return 0, 0
+        return set()
 
     # Bills already in the database are skipped. A quick look in the file's date range
     # (indexed) avoids extra work; ON CONFLICT below is the final guard.
@@ -151,7 +168,7 @@ def load_sales(
                 (line["qty"] * line["unit_price"] - line["discount"] for line in lines),
                 Decimal(0),
             ).quantize(CENT),
-            "source": "upload",
+            "source": source,
             "upload_id": upload_id,
             "is_refund": any(line["is_refund"] for line in lines),
         }
@@ -182,7 +199,7 @@ def load_sales(
     ]
     for batch in _batches(line_rows, 5_000):
         db.execute(insert(BillLine), batch)
-    return len(line_rows), len(rows) - len(line_rows)
+    return set(bill_ids)
 
 
 def load_products(

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from assistant_app.backend.router import router as assistant_router
 from assortment_app.backend.router import router as assortment_router
 from core.backend.config import settings
-from core.backend.routers import admin, auth, data, health, store
+from core.backend.routers import admin, auth, data, health, store, webhook
 from pricing_app.backend.router import router as pricing_router
 from stock_app.backend.router import router as stock_router
 
@@ -38,6 +38,7 @@ def create_app() -> FastAPI:
     app.include_router(admin.router, prefix=API_PREFIX)
     app.include_router(store.router, prefix=API_PREFIX)
     app.include_router(data.router, prefix=API_PREFIX)
+    app.include_router(webhook.router, prefix=API_PREFIX)
 
     for key, router in APP_ROUTERS.items():
         app.include_router(router, prefix=f"{API_PREFIX}/{key}")

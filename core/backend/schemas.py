@@ -247,3 +247,26 @@ class AuditLogOut(BaseModel):
     action: str
     details: dict
     created_at: datetime
+
+
+# ---------- POS webhook keys ----------
+
+
+class WebhookKeyIn(BaseModel):
+    label: str = Field(min_length=1, max_length=100, description="For example: Main POS, BR01 till")
+
+
+class WebhookKeyOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    key_id: str
+    label: str
+    created_at: datetime
+    last_used_at: datetime | None
+    revoked_at: datetime | None
+
+
+class WebhookKeyCreated(WebhookKeyOut):
+    secret: str = Field(description="Shown once. The POS signs requests with it.")
+    endpoint: str = Field(description="Path to send sales to")

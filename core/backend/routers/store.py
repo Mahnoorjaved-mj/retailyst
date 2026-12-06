@@ -4,12 +4,14 @@ Every query is limited to the logged-in user's own store (store_id from the toke
 """
 
 import uuid
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from sqlalchemy import delete, select
 
 from core.backend.access import user_branch_ids
 from core.backend.audit import audit
+from core.backend.config import settings
 from core.backend.deps import ActiveStore, CurrentUser, DbSession, StoreAdmin
 from core.backend.email import send_email
 from core.backend.features import APPS
@@ -21,6 +23,7 @@ from core.backend.models import (
     UserAppAccess,
     UserBranchAccess,
     UserPermission,
+    WebhookKey,
 )
 from core.backend.schemas import (
     BranchIn,
@@ -34,8 +37,12 @@ from core.backend.schemas import (
     UserAccessIn,
     UserAccessOut,
     UserUpdate,
+    WebhookKeyCreated,
+    WebhookKeyIn,
+    WebhookKeyOut,
 )
 from core.backend.users import invite_user, store_user_out
+from core.backend.webhook import key_secret, new_key_id
 
 router = APIRouter(prefix="/store", tags=["store"])
 
@@ -265,3 +272,51 @@ def set_access(
     )
     db.commit()
     return _access_out(db, user)
+
+
+# ---------- POS webhook keys ----------
+
+WEBHOOK_PATH = "/api/v1/webhooks/pos/sales"
+
+
+@router.get("/webhook-keys")
+def list_webhook_keys(store: ActiveStore, admin: StoreAdmin, db: DbSession) -> list[WebhookKeyOut]:
+    keys = db.scalars(
+        select(WebhookKey).where(WebhookKey.store_id == store.id).order_by(WebhookKey.created_at)
+    )
+    return [WebhookKeyOut.model_validate(k) for k in keys]
+
+
+@router.post("/webhook-keys", status_code=status.HTTP_201_CREATED)
+def create_webhook_key(
+    body: WebhookKeyIn, store: ActiveStore, admin: StoreAdmin, db: DbSession
+) -> WebhookKeyCreated:
+    """Create a key for the POS. The secret is shown only in this reply."""
+    if not settings.webhook_signing_secret:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "The POS webhook is not set up on this server."
+        )
+    key = WebhookKey(store_id=store.id, key_id=new_key_id(), label=body.label, created_by=admin.id)
+    db.add(key)
+    db.flush()
+    audit(db, "webhook.key_created", admin, store.id, key_id=key.key_id, label=key.label)
+    db.commit()
+    return WebhookKeyCreated(
+        **WebhookKeyOut.model_validate(key).model_dump(),
+        secret=key_secret(key.key_id),
+        endpoint=WEBHOOK_PATH,
+    )
+
+
+@router.post("/webhook-keys/{key_id}/revoke")
+def revoke_webhook_key(
+    key_id: uuid.UUID, store: ActiveStore, admin: StoreAdmin, db: DbSession
+) -> WebhookKeyOut:
+    key = db.get(WebhookKey, key_id)
+    if key is None or key.store_id != store.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Key not found.")
+    if key.revoked_at is None:
+        key.revoked_at = datetime.now(UTC)
+        audit(db, "webhook.key_revoked", admin, store.id, key_id=key.key_id)
+        db.commit()
+    return WebhookKeyOut.model_validate(key)
