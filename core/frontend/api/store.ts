@@ -12,8 +12,10 @@ import type {
   StoreUser,
   UserAccess,
   UserAccessInput,
-  WebhookKey,
+  WebhookEvent,
   WebhookKeyCreated,
+  WebhookStatus,
+  WebhookTestResult,
 } from "../types";
 
 const BASE = "/api/v1/store";
@@ -24,7 +26,7 @@ export const storeKeys = {
   branches: ["store", "branches"] as const,
   users: ["store", "users"] as const,
   access: (userId: string) => ["store", "users", userId, "access"] as const,
-  webhookKeys: ["store", "webhook-keys"] as const,
+  webhook: ["store", "webhook"] as const,
 };
 
 export function useMyStore() {
@@ -113,27 +115,35 @@ export function useSaveUserAccess(userId: string) {
   });
 }
 
-export function useWebhookKeys() {
+export function useWebhookStatus() {
   return useQuery({
-    queryKey: storeKeys.webhookKeys,
-    queryFn: () => api<WebhookKey[]>(`${BASE}/webhook-keys`),
+    queryKey: storeKeys.webhook,
+    queryFn: () => api<WebhookStatus>(`${BASE}/webhook`),
+    refetchInterval: 30_000,
   });
 }
 
-export function useCreateWebhookKey() {
+export function useRotateWebhookKey() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (label: string) =>
-      api<WebhookKeyCreated>(`${BASE}/webhook-keys`, { method: "POST", json: { label } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: storeKeys.webhookKeys }),
+    mutationFn: () => api<WebhookKeyCreated>(`${BASE}/webhook/rotate`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: storeKeys.webhook }),
   });
 }
 
-export function useRevokeWebhookKey() {
+export function useSendTestSale() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<WebhookTestResult>(`${BASE}/webhook/test`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: storeKeys.webhook }),
+  });
+}
+
+export function useRetryWebhookEvent() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      api<WebhookKey>(`${BASE}/webhook-keys/${id}/revoke`, { method: "POST" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: storeKeys.webhookKeys }),
+      api<WebhookEvent>(`${BASE}/webhook/events/${id}/retry`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: storeKeys.webhook }),
   });
 }

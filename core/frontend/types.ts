@@ -132,7 +132,6 @@ export type UserAccessInput = Omit<UserAccess, "user_id" | "role" | "note">;
 export interface WebhookKey {
   id: string;
   key_id: string;
-  label: string;
   created_at: string;
   last_used_at: string | null;
   revoked_at: string | null;
@@ -142,6 +141,38 @@ export interface WebhookKeyCreated extends WebhookKey {
   /** Shown only once, right after the key is made. */
   secret: string;
   endpoint: string;
+}
+
+export type WebhookEventStatus = "queued" | "processing" | "done" | "rejected" | "failed" | "test";
+
+export interface WebhookEvent {
+  id: string;
+  received_at: string;
+  bills_count: number;
+  is_test: boolean;
+  status: WebhookEventStatus;
+  attempts: number;
+  accepted: number;
+  duplicates: number;
+  rejected: { branch_code: string; bill_no: string; reasons: string[] }[];
+  error: string | null;
+  processed_at: string | null;
+}
+
+export interface WebhookStatus {
+  enabled: boolean;
+  key: WebhookKey | null;
+  endpoint: string;
+  connected: boolean;
+  last_sale_at: string | null;
+  events_today: number;
+  problems: WebhookEvent[];
+}
+
+export interface WebhookTestResult {
+  test: boolean;
+  accepted: number;
+  rejected: { bill_no: string; reasons: string[] }[];
 }
 
 // ---------- Data Hub ----------
