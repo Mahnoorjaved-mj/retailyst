@@ -23,6 +23,8 @@ An ADR records one important technical choice: what we chose and why. We do not 
 | [0013](0013-pos-webhook-hmac.md) | POS webhook with HMAC signatures | Accepted |
 | [0014](0014-stale-flag-and-scheduler.md) | Stale flag and scheduler for reruns | Accepted |
 | [0015](0015-assortment-storage-caps.md) | Assortment storage caps and one run for all modes | Accepted |
+| [0016](0016-stock-forecasting.md) | Stock forecasting | Accepted |
+| [0017](0017-pricing-suggestions.md) | Pricing suggestions | Accepted |
 
 App-level choices (for one app only) go in that app's `docs/decisions.md`, not here.
 

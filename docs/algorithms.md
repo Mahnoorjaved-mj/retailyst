@@ -8,10 +8,10 @@ Purpose: Short list of the methods each app uses, what they do, and when they ar
 |--------|-----|-------|---------|
 | FP-Growth | Assortment | 3 | mlxtend |
 | Apriori (baseline) | Assortment | 3 | mlxtend |
-| Seasonal naive (baseline) | Stock | 4 | pandas / statsforecast |
-| ETS (baseline) | Stock | 4 | statsmodels |
+| Seasonal naive (baseline) | Stock | 4 | numpy (own code) |
+| ETS (Holt-Winters) | Stock | 4 | statsmodels |
 | LightGBM | Stock | 4 | lightgbm |
-| Log-log regression | Pricing | 5 | statsmodels / scikit-learn |
+| Log-log regression | Pricing | 5 | statsmodels |
 | Tool calling with LLMs | AI Assistant | 5 | Gemini API, Groq API |
 | Fuzzy name matching | Core | 2 | RapidFuzz |
 | HMAC webhook signatures | Core | 3 | Python `hmac` (standard library) |
@@ -40,25 +40,35 @@ Phase 3 confirmed: mlxtend 0.25 for FP-Growth and Apriori; Python `hmac` for web
 
 ### Seasonal naive (Stock)
 
-- What: Forecast = sales on the same day last week (or last season).
-- Used for: Baseline that every other forecast must beat.
+- What: Forecast = sales on the same weekday last week (the last week repeats).
+- Used for: Baseline that every other forecast must beat; also the fallback for very short series.
+- Code: `stock_app/backend/baselines.py`.
 
 ### ETS (Stock)
 
-- What: Exponential smoothing with error, trend and season parts.
-- Used for: Second, stronger baseline.
+- What: Holt-Winters exponential smoothing (statsmodels) with an additive weekly season and no trend.
+- Used for: Second, stronger baseline; one of the three models the app picks from.
+- Only for series with at least 4 weeks since the first sale; seasonal naive otherwise.
 
 ### LightGBM (Stock)
 
-- What: Gradient boosted trees trained on past sales, calendar and price features.
-- Used for: Main demand forecast per product and branch.
-- Target: WAPE at least 10% lower than seasonal naive.
+- What: One global gradient boosted tree model (lightgbm) for all products and branches of a store.
+- Features: sales 7, 14 and 28 days before; average of the last 7 and 28 days; day of week, day of month, month; average unit price of the day (forward filled) and a promotion flag (price at least 8% below the 28-day median); category and branch as categorical features.
+- Tweedie objective; 150 trees, 31 leaves, 2 threads, at most 400,000 training rows. Two quantile models (0.1 and 0.9) give the low-high band.
+- Multi-step: recursive, day by day up to 30 days (each forecast feeds the next day's lags).
+- Model choice: per product and branch, the model (naive, ETS, LightGBM) with the lowest WAPE on the last 4 weeks. Less than 8 weeks of history = "low confidence" (ADR 0016).
+- Reorder: quantity = forecast during delivery + safety stock − stock on hand, never below 0, rounded up; safety stock = safety days × average daily forecast. Stock-out alert when days of cover < delivery days; dead stock = stock and no sale for 60 days.
+- Result on demo data (rolling origin, last 8 weeks): WAPE naive 70.2%, ETS 56.4%, LightGBM 56.8%; LightGBM is 19.1% lower than naive, so the target (10%) is met. See `stock_app/docs/results.md`.
 
 ### Log-log regression (Pricing)
 
-- What: Regress log(quantity) on log(price). The slope is the price elasticity.
-- Used for: Price sensitivity and price suggestions inside owner rules.
-- Reported with R² on held-out data.
+- What: One point per product and week (units sold, average shelf price). OLS (statsmodels 0.15) of log(units) on log(price), plus a promo flag when some weeks were mostly sold with a discount, plus month dummies only with 56+ weeks of history. The slope b is the price elasticity: 1% higher price, about b% change in units.
+- Needs 8+ weeks and 4+ different prices; otherwise the product gets the median elasticity of its category ("category average").
+- Suggested price: elastic (b < −1) the profit-best price cost × b ÷ (1 + b) on net prices; inelastic (−1 ≤ b < 0) +3%; b ≥ 0 none. Then the owner's rules in a fixed order: max change, minimum margin, max price, rounding. No suggestion when the rules cannot all be met (ADR 0017).
+- Tax: net price = price ÷ 1.18 when prices include tax (one 18% GST rate).
+- Expected effect: new units = units × (new price ÷ old price)^b.
+- Code: `pricing_app/backend/elasticity.py`, `suggest.py`, `rules.py`.
+- Evaluation (`ml/eval/pricing_eval.py`, demo data, 2026-12-07): hold-out of each product's latest price change, error of predicted vs real change in weekly units 5.09 percentage points (no-change baseline 15.30), direction right 92%, mean R² 0.371; 0 rule breaks in 10,323 suggestions. See `pricing_app/docs/results.md`.
 
 ### Tool calling (AI Assistant)
 

@@ -115,6 +115,18 @@ Index: (`store_id`, `created_at`).
 
 Bills from the webhook are saved in `bills` with `source = 'webhook'` and no `upload_id`. Deleting a run deletes its rules and item sets (cascade).
 
+## Phase 4 tables – Stock
+
+| Table | Key | Columns | Purpose |
+|-------|-----|---------|---------|
+| order_settings | id (uuid) | store_id, level (`store`, `category`, `product`), category (nullable), product_id (nullable), delivery_days (int, 0–365), safety_days (numeric, nullable), safety_qty (numeric, nullable), updated_by, updated_at | Delivery time and safety stock. The most specific row wins (product > category > store). No row: delivery 3 days, safety 2 days of sales. Index (store_id) |
+| forecast_runs | id (uuid) | store_id, model (`auto`), horizon_days (30), status (`queued`, `running`, `done`, `not_enough_data`, `failed`), trigger (`manual` or `auto`), started_at, finished_at, metrics (jsonb: backtest WAPE per model, models used, counts, seconds), error | One Stock forecast. Last 3 finished runs kept per store (ADR 0016). Index (store_id, started_at) |
+| forecasts | id (bigint) | run_id, store_id, branch_id, product_id, date, value, low, high, model (`naive`, `ets`, `lightgbm`), wape (backtest WAPE of the chosen model), confidence (`normal` or `low`) | Daily forecast, 30 days ahead. Only the latest finished run's rows are kept per store. Indexes (store_id, product_id, date) and (run_id) |
+| reorder_items | id (bigint) | run_id, store_id, branch_id, product_id, stock_on_hand, daily_forecast, delivery_days, forecast_during_delivery, safety_stock, reorder_qty (int), days_of_cover (NULL = no sales expected), reason | One row per product and branch with a stock count (quantity 0 included). Latest run only. Indexes (store_id, branch_id) and (run_id) |
+| stock_alerts | id (uuid) | store_id, branch_id, product_id, kind (`stock_out_soon` or `dead_stock`), details (jsonb), created_at, resolved_at | Open alerts are updated by each run; alerts that no longer apply get resolved_at; resolved alerts are deleted after 30 days. Index (store_id, created_at) |
+
+Deleting a run deletes its forecasts and reorder items (cascade). Deleting a store, branch or product deletes its Stock rows.
+
 ## Phase 2 tables – Data Hub
 
 Every Data Hub table has `store_id` (FK to `stores`, cascade delete). Big tables use `bigint` keys to save space (ADR 0009).
@@ -174,12 +186,29 @@ Index: (`store_id`, `name_key`).
 | column_mappings | (store_id, kind) primary key, mapping (jsonb), updated_at | Confirmed mapping `{our field: file column}` per store and kind |
 | product_match_suggestions | id, store_id, product_a, product_b, score, status (`new`, `merged`, `rejected`), decided_by, decided_at, created_at | Possible duplicate products. Unique (product_a, product_b). Never merged automatically |
 
+## Phase 5 tables – Pricing
+
+All keyed by store (FK to `stores`, cascade delete). Product FKs cascade when a product is deleted.
+
+| Table | Key | Columns | Purpose |
+|-------|-----|---------|---------|
+| price_rules | store_id | min_margin_pct (default 10), max_change_pct (default 10), rounding (`none`, `end_9`, `nearest_5`, `nearest_10`; default `none`), updated_by, updated_at | The owner's price rules. No row = defaults |
+| price_rule_max_prices | (store_id, product_id) | max_price (> 0) | Optional max price per product |
+| pricing_runs | id (uuid) | store_id, status (`queued`, `running`, `done`, `not_enough_data`, `failed`), trigger (`manual` or `auto`), started_at, finished_at, products_used, suggestions_made, rule_conflicts, error | One Pricing run. Last 3 finished runs kept per store. Index (store_id, started_at) |
+| elasticity | id (bigint) | run_id (cascade), store_id, product_id, value, r2 (NULL for category averages), points (weeks), source (`own` or `category`) | Price sensitivity per product and run. Indexes (run_id, product_id), (store_id) |
+| price_suggestions | id (uuid) | run_id (**NULL-able, ON DELETE SET NULL**), store_id, product_id, current_price, cost, suggested_price, elasticity, elasticity_source, reason, expected_qty_change_pct, expected_profit_change (per week, net of tax), status (`new`, `accepted`, `rejected`, `exported`), decided_by, decided_at, created_at | Suggested prices and the owner's decision. Indexes (store_id, status), (run_id) |
+| cost_change_alerts | id (uuid) | store_id, product_id, old_cost, new_cost, change_pct, changed_on (valid_from of the new cost), current_price, price_to_keep_margin, created_at, resolved_at, resolved_by | A cost went up. Unique (store_id, product_id, changed_on, new_cost). Index (store_id, created_at) |
+
+When old runs are deleted, their `new` and `rejected` suggestions are deleted first; `accepted` and `exported` suggestions stay with `run_id = NULL`, so the record of approved prices is kept. A new run deletes all `new` suggestions of the store (they are replaced). Retailyst never writes prices to a POS (ADR 0017).
+
 ## Migrations
 
 | Migration | Phase | What it does |
 |-----------|-------|--------------|
 | 0001_core_tables | Phase 1 | Core tables: stores, branches, users, store_apps, audit_log |
 | 0002_platform_and_data_hub | Phase 2 | Store settings, feature switches, user access and permissions, invites, and all Data Hub tables. `users.password_hash` becomes nullable |
+| 0009_pricing | Phase 5 | Pricing: `price_rules`, `price_rule_max_prices`, `pricing_runs`, `elasticity`, `price_suggestions`, `cost_change_alerts` |
+| 0008_stock | Phase 4 | Stock: `order_settings`, `forecast_runs`, `forecasts`, `reorder_items`, `stock_alerts` |
 | 0007_assortment_and_model_runs | Phase 3 | `model_runs`, `assoc_runs`, `assoc_rules`, `assoc_itemsets` |
 | 0006_store_app_state | Phase 3 | `store_app_state` (stale flags) |
 | 0005_webhook_events | Phase 3 | `webhook_events` (POS request queue) |
