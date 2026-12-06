@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     smtp_from: str = "Retailyst <no-reply@retailyst.local>"
 
+    # POS webhook (Phase 3). Each key's secret is derived from this master secret.
+    # If empty, the webhook is turned off.
+    webhook_signing_secret: str | None = None
+    webhook_max_age_seconds: int = 300
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:

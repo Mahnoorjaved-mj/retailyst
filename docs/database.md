@@ -101,6 +101,14 @@ Index: (`store_id`, `created_at`).
 | user_permissions | user_id | can_upload, can_use_whatsapp, can_approve (all default false) | Extra rights of a staff user. Store admins have all |
 | invites | id (uuid) | user_id, kind (`invite` or `password_reset`), token_hash (SHA-256, unique), expires_at, used_at, created_at | One-time links. The token itself is never stored |
 
+## Phase 3 tables
+
+| Table | Key | Columns | Purpose |
+|-------|-----|---------|---------|
+| webhook_keys | id (uuid) | store_id, key_id (unique, public, `whk_...`), label, created_by, created_at, last_used_at, revoked_at | Keys a POS uses to send sales. The secret is derived from `WEBHOOK_SIGNING_SECRET` and never stored (ADR 0013) |
+
+Bills from the webhook are saved in `bills` with `source = 'webhook'` and no `upload_id`.
+
 ## Phase 2 tables – Data Hub
 
 Every Data Hub table has `store_id` (FK to `stores`, cascade delete). Big tables use `bigint` keys to save space (ADR 0009).
@@ -166,6 +174,7 @@ Index: (`store_id`, `name_key`).
 |-----------|-------|--------------|
 | 0001_core_tables | Phase 1 | Core tables: stores, branches, users, store_apps, audit_log |
 | 0002_platform_and_data_hub | Phase 2 | Store settings, feature switches, user access and permissions, invites, and all Data Hub tables. `users.password_hash` becomes nullable |
+| 0004_webhook_keys | Phase 3 | `webhook_keys` table for the POS webhook |
 | 0003_product_merged_into | Phase 2 | `products.merged_into_id` so merged products keep pointing to the kept product |
 
 Files: `core/migrations/versions/`.
