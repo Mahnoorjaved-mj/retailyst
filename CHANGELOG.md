@@ -4,6 +4,17 @@ Purpose: Record what was added or changed in each phase of Retailyst.
 
 Add a new entry at the top at the end of each phase.
 
+## Clean root (6 Dec 2026)
+
+### Changed
+
+- App folders renamed with an `_app` suffix: `assortment_app/`, `stock_app/`, `pricing_app/`, `assistant_app/`.
+- `main.py` moved to `core/backend/main.py`; start with `uvicorn core.backend.main:app --reload`.
+- `migrations/` moved to `core/migrations/`; Alembic settings moved from `alembic.ini` to `pyproject.toml`.
+- Requirements moved to `requirements/base.txt` and `requirements/dev.txt`.
+- Frontend config tidied: Vitest setup in `shared/frontend/test/setup.ts`, one `tsconfig.json`, Prettier settings in `package.json`, build output in `core/frontend/dist/`.
+- Added `.vscode/settings.json` and ADR 0012. No behaviour change.
+
 ## Phase 2 – Platform core and Data Hub (14–27 Dec 2026, finished early on 6 Dec 2026)
 
 ### Added

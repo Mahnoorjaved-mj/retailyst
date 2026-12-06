@@ -14,4 +14,4 @@ All routes are under `/api/v1/assortment`. Every route uses `require_access("ass
 
 To be decided in Phase 3. Likely areas: frequent item sets, bundles, recommendations for a product, shelf suggestions, branch comparison, seasonal view.
 
-Code: `assortment/backend/router.py`.
+Code: `assortment_app/backend/router.py`.

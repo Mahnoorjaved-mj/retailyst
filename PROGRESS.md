@@ -94,6 +94,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 | Date | Note |
 |---|---|
+| 2026-12-06 | Clean root done (ADR 0012) and app folders renamed to `*_app`. 113 backend tests, 8 frontend tests, lint and build pass; backend and frontend started and checked. |
 | 2026-12-06 | Phase 2 finished: platform core (stores, branches, users, access, invites) and Data Hub. 113 backend tests and 8 frontend tests pass; CI green. Demo data numbers above. |
 | 2026-12-06 | Fixed in Phase 2 Step 0 / during Phase 2: an early CI run failed because `pandas` was added to `requirements.txt` one commit after the code that needs it, and migration 0003 had an import-order lint error. Both fixed; rule now: run the full repo checks before every push. |
 | 2026-12-06 | Structure change: the four apps moved from `apps/<app>/` to the repo root (`<app>/`). Imports, aliases, configs and docs updated. 17 backend tests, 2 frontend tests, lint and build pass. See ADR 0002. |
@@ -101,7 +102,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 ## Next
 
-**Phase 3 – Assortment + webhook (28 Dec 2026 – 10 Jan 2027).** Before that: clean up the repo root (move `main.py`, migrations and requirements into tidy places).
+**Phase 3 – Assortment + webhook (28 Dec 2026 – 10 Jan 2027).**
 
 ## Open questions
 

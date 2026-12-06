@@ -19,6 +19,7 @@ An ADR records one important technical choice: what we chose and why. We do not 
 | [0009](0009-upload-limits.md) | Upload limits | Accepted |
 | [0010](0010-feature-registry-and-access-order.md) | Feature registry and access order | Accepted |
 | [0011](0011-no-automatic-product-merge.md) | No automatic product merge | Accepted |
+| [0012](0012-clean-root.md) | Clean repo root | Accepted |
 
 App-level choices (for one app only) go in that app's `docs/decisions.md`, not here.
 

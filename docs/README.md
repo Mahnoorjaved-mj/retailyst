@@ -23,10 +23,10 @@ Each app keeps five files in its own `docs/` folder: README, decisions, criteria
 | App | Docs |
 |-----|------|
 | Core (parent platform) | [core/docs/README.md](../core/docs/README.md) |
-| Assortment | [assortment/docs/README.md](../assortment/docs/README.md) |
-| Stock | [stock/docs/README.md](../stock/docs/README.md) |
-| Pricing | [pricing/docs/README.md](../pricing/docs/README.md) |
-| AI Assistant | [assistant/docs/README.md](../assistant/docs/README.md) |
+| Assortment | [assortment_app/docs/README.md](../assortment_app/docs/README.md) |
+| Stock | [stock_app/docs/README.md](../stock_app/docs/README.md) |
+| Pricing | [pricing_app/docs/README.md](../pricing_app/docs/README.md) |
+| AI Assistant | [assistant_app/docs/README.md](../assistant_app/docs/README.md) |
 
 ## Root files
 

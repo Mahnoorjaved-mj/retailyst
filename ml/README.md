@@ -9,7 +9,7 @@ Purpose: experiments, notebooks and model evaluation that sit outside the runnin
 | `eval/` | Scripts and result tables for model evaluation (HitRate@5, WAPE, R², assistant accuracy) |
 
 Rules:
-- Code that the app runs in production goes in `<app>/backend/` (for example `stock/backend/`), not here.
+- Code that the app runs in production goes in `<app>_app/backend/` (for example `stock_app/backend/`), not here.
 - Clear notebook outputs before committing large results.
 
 ## Getting the datasets

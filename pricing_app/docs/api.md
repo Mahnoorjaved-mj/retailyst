@@ -14,4 +14,4 @@ All routes are under `/api/v1/pricing`. Every route uses `require_access("pricin
 
 To be decided in Phase 5. Likely areas: margins, cost change alerts, price sensitivity, owner rules, suggestions, approval list, export.
 
-Code: `pricing/backend/router.py`.
+Code: `pricing_app/backend/router.py`.

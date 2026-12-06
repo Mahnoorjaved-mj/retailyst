@@ -7,7 +7,7 @@ Backend tests (pytest). Frontend tests live next to their components.
 | Path | What goes here |
 |------|----------------|
 | `core/` | Tests for the parent platform (auth, health, ...) |
-| `test_app_ping.py` | Tests for the four app routes. Add `tests/<app>/` when an app gets real features. |
+| `test_app_ping.py` | Tests for the four app routes. Add `tests/<app>_app/` when an app gets real features. |
 | `fixtures/` | Small sample files for tests (created when first needed) |
 | `conftest.py` | Shared setup and fixtures |
 | `helpers.py` | Small helpers, e.g. `login()` and `auth_header()` |

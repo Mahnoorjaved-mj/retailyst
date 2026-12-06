@@ -14,4 +14,4 @@ All routes are under `/api/v1/stock`. Every route uses `require_access("stock", 
 
 To be decided in Phase 4. Likely areas: forecasts per product and branch, reorder list, stock-out alerts, dead stock.
 
-Code: `stock/backend/router.py`.
+Code: `stock_app/backend/router.py`.

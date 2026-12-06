@@ -6,7 +6,9 @@ Purpose: Shared rules for code, folders, API, Git and docs so the team works the
 
 | Folder | Rule |
 |--------|------|
-| `assortment/`, `stock/`, `pricing/`, `assistant/` | The app owner edits only their own app folder. |
+| `assortment_app/`, `stock_app/`, `pricing_app/`, `assistant_app/` | The app owner edits only their own app folder. Every child app folder ends with `_app`. |
+| `core/` (incl. `core/migrations/`) | Parent platform and database migrations. |
+| `requirements/`, `pyproject.toml`, `package.json`, configs | Tooling. Changes need a review from a teammate. |
 | `core/` | Changes need a review from a teammate. |
 | `shared/` | Changes need a review from a teammate. Used by more than one app. |
 | `docs/` | Anyone can edit. Keep it in sync with the code. |

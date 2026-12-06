@@ -54,10 +54,10 @@ This is a Final Year Project at Muhammad Ali Jinnah University (MAJU), Karachi.
 | Part | What it does | Main method | Folder |
 |------|--------------|-------------|--------|
 | Parent platform (core) | Login, stores, branches, users, access and data upload for all apps. | JWT auth, role and access checks, Data Hub (CSV/Excel checks, RapidFuzz product matching), HMAC webhook (Phase 3) | [core/](core/) |
-| Assortment | Finds products bought together and turns them into bundles and shelf ideas. | FP-Growth (Apriori baseline) | [assortment/](assortment/) |
-| Stock | Forecasts demand and builds the reorder list. | LightGBM (seasonal naive and ETS baselines) | [stock/](stock/) |
-| Pricing | Shows margins and suggests prices within the owner's rules. | Log-log regression for price sensitivity | [pricing/](pricing/) |
-| AI Assistant | Answers store questions in plain language. | LLM tool calling with Gemini/Groq over read-only data tools | [assistant/](assistant/) |
+| Assortment | Finds products bought together and turns them into bundles and shelf ideas. | FP-Growth (Apriori baseline) | [assortment_app/](assortment_app/) |
+| Stock | Forecasts demand and builds the reorder list. | LightGBM (seasonal naive and ETS baselines) | [stock_app/](stock_app/) |
+| Pricing | Shows margins and suggests prices within the owner's rules. | Log-log regression for price sensitivity | [pricing_app/](pricing_app/) |
+| AI Assistant | Answers store questions in plain language. | LLM tool calling with Gemini/Groq over read-only data tools | [assistant_app/](assistant_app/) |
 
 Method details: [docs/algorithms.md](docs/algorithms.md).
 
@@ -163,39 +163,41 @@ Reasons for each choice: [docs/tech-stack.md](docs/tech-stack.md).
 
 ```
 retailyst/
+  .github/workflows/       CI workflow
+  .vscode/                 shared editor settings (hides generated folders)
   core/                    parent platform
-    backend/               config, database, security, models, routers
-    frontend/              Vite root: login page, layout, routing
+    backend/               FastAPI entry (main.py), config, security, access, models, routers
+      datahub/             Data Hub: reader, mapping, checks, loading, product matching
+    frontend/              Vite root: login, layout, routing, admin, settings and data pages
+    migrations/            Alembic database migrations (settings in pyproject.toml)
     scripts/               seed_super_admin.py
     docs/                  core docs
-  assortment/              Assortment app (same layout for stock/, pricing/, assistant/)
-    backend/               app API routes (/api/v1/<app>)
+  assortment_app/          Assortment app
+    backend/               app API routes (/api/v1/assortment)
     frontend/              app pages and routes
     docs/                  app docs
-  stock/                   Stock app
-  pricing/                 Pricing app
-  assistant/               AI Assistant app
+  stock_app/               Stock app (same layout)
+  pricing_app/             Pricing app (same layout)
+  assistant_app/           AI Assistant app (same layout)
   shared/
     backend/               Python helpers used by more than one app
-    frontend/              shared UI components and API client
-  tests/
-    core/                  backend tests for core
-    test_app_ping.py       backend tests for the four app routes
-  core/migrations/         Alembic database migrations (settings in pyproject.toml)
-  ml/
-    data/                  datasets (git-ignored)
-    notebooks/             Jupyter notebooks for experiments
-    eval/                  model evaluation scripts and results
-  tools/                   helper scripts (demo data, POS simulator)
+    frontend/              shared UI components, API client, test setup
   docs/                    project documents
     decisions/             architecture decision records (ADRs)
-  .github/workflows/       CI workflow
-  main.py                  FastAPI entry point
-  vite.config.ts           frontend build, aliases and test settings
-  package.json             frontend packages and npm scripts
+  ml/                      data (git-ignored), notebooks, evaluation
+  tools/                   helper scripts (demo data; POS simulator later)
+  tests/                   backend tests (core/, fixtures/, app routes)
   requirements/            base.txt (runtime) and dev.txt (tests and lint)
+  README.md, PROGRESS.md, INTEGRATIONS.md, CHANGELOG.md
   .env.example             template for .env
+  pyproject.toml           Ruff, pytest and Alembic settings
+  package.json             frontend packages, npm scripts and Prettier settings
+  tsconfig.json            TypeScript settings and aliases
+  vite.config.ts           frontend build, aliases and Vitest settings
+  eslint.config.js         ESLint settings
 ```
+
+Each child app folder ends with `_app`, so app folders are easy to tell apart from platform folders. Python package names cannot contain `-`, so we use `_`.
 
 ## Getting started (Windows)
 
@@ -365,10 +367,10 @@ GitHub Actions runs the same checks on every pull request and on every push to `
 |----------|----------------|
 | [docs/README.md](docs/README.md) | Index of all project docs |
 | [core/docs/README.md](core/docs/README.md) | Parent platform (core) |
-| [assortment/docs/README.md](assortment/docs/README.md) | Assortment app |
-| [stock/docs/README.md](stock/docs/README.md) | Stock app |
-| [pricing/docs/README.md](pricing/docs/README.md) | Pricing app |
-| [assistant/docs/README.md](assistant/docs/README.md) | AI Assistant app |
+| [assortment_app/docs/README.md](assortment_app/docs/README.md) | Assortment app |
+| [stock_app/docs/README.md](stock_app/docs/README.md) | Stock app |
+| [pricing_app/docs/README.md](pricing_app/docs/README.md) | Pricing app |
+| [assistant_app/docs/README.md](assistant_app/docs/README.md) | AI Assistant app |
 | [docs/algorithms.md](docs/algorithms.md) | Methods used by each app |
 | [docs/decisions/](docs/decisions/README.md) | Architecture decision records |
 | [PROGRESS.md](PROGRESS.md) | What is done and what is next |
@@ -412,7 +414,7 @@ Added after Phase 3.
 - No direct push to `main`.
 - CI must pass before merge.
 - Folder ownership:
-  - Each app team edits only its own folder in `<app>/` (`assortment/`, `stock/`, `pricing/`, `assistant/`).
+  - Each app team edits only its own folder (`assortment_app/`, `stock_app/`, `pricing_app/`, `assistant_app/`).
   - Changes to `core/` and `shared/` need a review from a teammate.
 
 Full rules: [docs/conventions.md](docs/conventions.md).

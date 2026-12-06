@@ -14,10 +14,10 @@ Split code by app. The apps sit **directly in the repo root, next to `core/`**. 
 ```
 retailyst/
   core/          parent platform
-  assortment/    backend/router.py, frontend/routes.tsx + pages/, docs/
-  stock/         same
-  pricing/       same
-  assistant/     same
+  assortment_app/    backend/router.py, frontend/routes.tsx + pages/, docs/
+  stock_app/         same
+  pricing_app/       same
+  assistant_app/     same
   shared/        code used by more than one app
 ```
 
@@ -36,6 +36,12 @@ The parent platform lives in `core/`. Code used by many apps lives in `shared/`.
 - **Now:** the apps sit directly in the repo root (`<app>/...`).
 - **Reason:** the team wants one root with all parts visible at the top level.
 - Folders were moved with `git mv`, so file history is kept. Python imports changed from `apps.<app>.` to `<app>.`.
+
+## Change on 2026-12-06 (later the same day)
+
+- App folders got an `_app` suffix: `assortment_app/`, `stock_app/`, `pricing_app/`, `assistant_app/`.
+- **Reason:** the team wants to see at a glance which folders are child apps.
+- `-app` was not possible: Python package names cannot contain `-`. App keys and API paths stay short (`/api/v1/stock`).
 
 ## Consequences
 

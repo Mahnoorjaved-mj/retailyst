@@ -16,29 +16,33 @@ See [decisions/0001-modular-monolith.md](decisions/0001-modular-monolith.md) and
 
 ```
 retailyst/
-  main.py                 FastAPI app; includes core routers and every app router
-  requirements/           base.txt (runtime) and dev.txt (tests and lint)
-  pyproject.toml          Ruff and pytest settings
-  pyproject.toml          Ruff, pytest and Alembic settings ([tool.alembic])
-  package.json, vite.config.ts, tsconfig.json, eslint.config.js   frontend tooling
   core/                   parent platform
-    backend/              config, database, security, deps, models, schemas, routers/
-    frontend/             Vite root: login page, layout, routing
+    backend/              main.py (FastAPI entry), config, database, security, deps, access, features, models, schemas, routers/
+      datahub/            Data Hub: reader, mapping, normalize, validate, load, matching, service
+    frontend/             Vite root: login, layout, routing, admin, settings and data pages (build goes to core/frontend/dist)
+    migrations/           Alembic migrations
     scripts/              seed_super_admin.py
     docs/
-  assortment/ stock/ pricing/ assistant/   one folder per child app, at the repo root
-    backend/router.py     routes under /api/v1/<app>
+  assortment_app/ stock_app/ pricing_app/ assistant_app/   one folder per child app, at the repo root
+    backend/router.py     routes under /api/v1/<app key>
     frontend/routes.tsx + pages/
     docs/
   shared/
     backend/              helpers used by more than one app
-    frontend/             Button, Card, Input, Spinner, PageHeader, API client
-  tests/                  conftest.py, helpers.py, core/, test_app_ping.py
+    frontend/             UI components, API client, test setup
+  tests/                  conftest.py, helpers.py, core/, fixtures/, test_app_ping.py
   ml/                     notebooks, evaluation (data is git-ignored)
-  tools/                  later: pos_simulator.py
+  tools/                  make_demo_data.py; later pos_simulator.py
   docs/                   project documents
+  requirements/           base.txt (runtime) and dev.txt (tests and lint)
+  pyproject.toml          Ruff, pytest and Alembic ([tool.alembic]) settings
+  package.json, tsconfig.json, vite.config.ts, eslint.config.js   frontend tooling
   .github/workflows/ci.yml
+  .vscode/settings.json   shared editor settings
 ```
+
+- Start the backend from the repo root: `uvicorn core.backend.main:app --reload`.
+- App folder names end with `_app` (Python packages `assortment_app`, `stock_app`, ...). App keys and API paths stay short: `/api/v1/stock`.
 
 The parent folder is `core/`, not `platform/`. See [decisions/0008-core-folder-name.md](decisions/0008-core-folder-name.md).
 

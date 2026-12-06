@@ -10,7 +10,7 @@ Purpose: Define when the Assortment app is done and how we measure it.
 
 ## Phase 3 – Done when
 
-- [ ] The existing Assortment dashboard is moved into `assortment/`.
+- [ ] The existing Assortment dashboard is moved into `assortment_app/`.
 - [ ] It uses core login and takes the store ID from the token.
 - [ ] FP-Growth finds frequent item sets from uploaded bills.
 - [ ] Apriori baseline runs on the same data.

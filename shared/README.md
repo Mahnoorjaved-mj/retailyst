@@ -1,6 +1,6 @@
 # Shared
 
-Code used by more than one app. Keep app-specific code in the app's own folder (`assortment/`, `stock/`, `pricing/`, `assistant/`), not here.
+Code used by more than one app. Keep app-specific code in the app's own folder (`assortment_app/`, `stock_app/`, `pricing_app/`, `assistant_app/`), not here.
 
 ## Folders
 

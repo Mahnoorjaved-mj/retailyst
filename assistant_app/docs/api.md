@@ -16,4 +16,4 @@ To be decided in Phase 5. Likely areas: ask a question, list available tools.
 
 Daily brief and WhatsApp webhook endpoints: To be decided in FYP-2.
 
-Code: `assistant/backend/router.py`.
+Code: `assistant_app/backend/router.py`.
