@@ -2,7 +2,7 @@
 
 Retailyst – a data analyst for medium-size retail stores, in the form of software.
 
-[![CI](https://github.com/<owner>/retailyst/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/retailyst/actions/workflows/ci.yml)
+[![CI](https://github.com/Mahnoorjaved-mj/retailyst/actions/workflows/ci.yml/badge.svg)](https://github.com/Mahnoorjaved-mj/retailyst/actions/workflows/ci.yml)
 
 ## Contents
 

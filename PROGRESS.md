@@ -156,7 +156,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 | 1 | Refresh tokens are stateless, so logout does not revoke them. Store them in the database (rotation + revoke) before deployment? | 2026-12-06 | Team |
 | 2 | Tokens are in browser `localStorage`. Move to httpOnly cookies before deployment? | 2026-12-06 | Team |
 | 3 | Login has no rate limit yet. Add a simple per-email limit in the database (no Redis)? | 2026-12-06 | Team |
-| 4 | The CI badge in `README.md` uses the placeholder `<owner>`. Replace it with the GitHub owner of the repo (probably `Mahnoorjaved-mj`). | 2026-12-06 | Mahnoor |
+| 4 | Done: the CI badge uses `Mahnoorjaved-mj` (from `git remote -v`). | 2026-12-06 | Mahnoor |
 | 5 | Uploads run as FastAPI background tasks. If the server restarts during processing, the upload stays in `processing`. Add a "retry" or a startup clean-up before deployment? | 2026-12-06 | Team |
 | 6 | Product matching compares names only inside the same category. Check with real store data in the pilot whether cross-category duplicates happen. | 2026-12-06 | Team |
 | 7 | A fresh 118,000-row sales upload takes about 40 s locally (more on Neon). Use PostgreSQL `COPY` if real stores need faster uploads? | 2026-12-06 | Team |

@@ -160,14 +160,19 @@ def links_to_text(body: str, source: Path) -> str:
 def embed_images(body: str, source: Path) -> str:
     def replace(match: re.Match) -> str:
         src = match.group(1)
-        if src.startswith(("http://", "https://", "data:")):
+        if src.startswith(("http://", "https://")):
+            return "<img"  # replaced below by its alt text (remote images are not fetched)
+        if src.startswith("data:"):
             return match.group(0)
         path = (source.parent / src).resolve()
         if not path.exists():
             return f"<p><i>[missing image: {html.escape(src)}]</i></p>"
         return match.group(0).replace(src, path.as_uri())
 
-    return re.sub(r'<img [^>]*src="([^"]*)"', replace, body)
+    body = re.sub(r'<img [^>]*src="([^"]*)"', replace, body)
+    # Remote images (for example status badges) become their alt text.
+    body = re.sub(r'<img alt="([^"]*)" src="https?://[^"]*"\s*/?>', r"", body)
+    return re.sub(r"<img(?![^>]*src=)[^>]*>", "", body)
 
 
 def section_html(path: Path) -> str:
@@ -175,6 +180,7 @@ def section_html(path: Path) -> str:
     text = wrap_code(text)
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
     body = links_to_text(body, path)
+    body = body.replace("<table>", '<table repeat="1">')  # repeat the header row on new pages
     body = embed_images(body, path)
     relative = path.relative_to(ROOT).as_posix()
     first = re.search(r"<h1>(.*?)</h1>", body, flags=re.S)
@@ -204,7 +210,7 @@ h3 { font-size: 12pt; color: #134e4a; margin-top: 10pt; }
 h4 { font-size: 11pt; }
 p, li { margin: 3pt 0; }
 .source { color: #6b7280; font-size: 8.5pt; margin-bottom: 8pt; }
-table { width: 100%; margin: 6pt 0; -pdf-keep-in-frame-mode: shrink; }
+table { width: 100%; margin: 6pt 0; }
 th { background-color: #e6f2f1; font-weight: bold; text-align: left; }
 th, td { border: 0.6pt solid #9aa5b1; padding: 3pt 4pt; vertical-align: top; font-size: 9pt; }
 code { font-family: Courier; font-size: 9pt; background-color: #f1f5f9; }
@@ -212,7 +218,7 @@ pre { font-family: Courier; font-size: 8.5pt; background-color: #f1f5f9; padding
       border: 0.5pt solid #d6dde4; }
 blockquote { color: #374151; border-left: 3pt solid #99c9c4; padding-left: 8pt; }
 .cover { text-align: center; }
-.cover h1 { font-size: 34pt; margin-top: 150pt; }
+.cover .name { font-size: 34pt; font-weight: bold; color: #0f766e; margin-top: 150pt; }
 .cover .title { font-size: 20pt; color: #134e4a; margin-top: 10pt; }
 .cover .meta { font-size: 11pt; color: #374151; margin-top: 4pt; }
 .toc-title { font-size: 19pt; color: #0f766e; }
@@ -226,7 +232,7 @@ def document_html(title: str, files: list[Path]) -> str:
     team = "<br/>".join(TEAM)
     cover = (
         '<div class="cover">'
-        "<h1>Retailyst</h1>"
+        '<p class="name">Retailyst</p>'
         f'<p class="title">{html.escape(title)}</p>'
         '<p class="meta">Final Year Project – Muhammad Ali Jinnah University, Karachi</p>'
         f'<p class="meta" style="margin-top: 30pt;">{team}</p>'
