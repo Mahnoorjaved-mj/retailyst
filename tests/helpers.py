@@ -13,3 +13,7 @@ def login(client: TestClient, email: str, password: str = PASSWORD) -> dict:
 
 def auth_header(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+def login_headers(client: TestClient, email: str, password: str = PASSWORD) -> dict[str, str]:
+    return auth_header(login(client, email, password)["access_token"])

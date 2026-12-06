@@ -36,8 +36,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from core.backend import email as email_module  # noqa: E402
 from core.backend.database import Base, SessionLocal, engine  # noqa: E402
-from core.backend.models import Role, Store, User  # noqa: E402
+from core.backend.models import Branch, Role, Store, User  # noqa: E402
 from core.backend.security import hash_password  # noqa: E402
 from main import app  # noqa: E402
 from tests.helpers import PASSWORD  # noqa: E402
@@ -56,6 +57,7 @@ def database() -> Iterator[None]:
 
 @pytest.fixture(autouse=True)
 def clean_tables() -> Iterator[None]:
+    email_module.console_outbox.clear()
     yield
     with engine.begin() as conn:
         for table in reversed(Base.metadata.sorted_tables):
@@ -74,11 +76,30 @@ def client() -> TestClient:
 
 
 @pytest.fixture
-def store(db: Session) -> Store:
-    store = Store(name="Test Mart", country="PK", currency="PKR")
-    db.add(store)
-    db.commit()
-    return store
+def make_store(db: Session):
+    def _make(name: str = "Test Mart", status: str = "active") -> Store:
+        store = Store(name=name, country="PK", currency="PKR", status=status)
+        db.add(store)
+        db.commit()
+        return store
+
+    return _make
+
+
+@pytest.fixture
+def store(make_store) -> Store:
+    return make_store()
+
+
+@pytest.fixture
+def make_branch(db: Session):
+    def _make(store: Store, code: str = "BR01", name: str = "Main branch") -> Branch:
+        branch = Branch(store_id=store.id, code=code, name=name)
+        db.add(branch)
+        db.commit()
+        return branch
+
+    return _make
 
 
 @pytest.fixture

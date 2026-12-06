@@ -25,6 +25,18 @@ class Settings(BaseSettings):
     super_admin_email: str | None = None
     super_admin_password: str | None = None
 
+    # Links in emails (invite, password reset) point to the frontend.
+    frontend_url: str = "http://localhost:5173"
+    invite_hours: int = 72
+    reset_minutes: int = 60
+
+    # Email. If SMTP_HOST is empty, emails are printed to the console instead.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "Retailyst <no-reply@retailyst.local>"
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:

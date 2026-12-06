@@ -8,7 +8,7 @@ Purpose: List every external service Retailyst uses, with click-by-click setup s
 |---------|----------|-----------------|--------|----------|
 | Neon PostgreSQL | Main and test database | Phase 1 (now) | ☐ | `DATABASE_URL`, `TEST_DATABASE_URL` |
 | GitHub Actions | CI checks on every pull request | Phase 1 (now) | ☑ (automatic) | None |
-| Gmail SMTP or Mailtrap | Sending emails | Phase 2 | ☐ | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` |
+| Gmail SMTP or Mailtrap | Invite and password reset emails (optional in development) | Phase 2 | ☐ | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `FRONTEND_URL` |
 | Google AI Studio (Gemini) | Main LLM for AI Assistant | Phase 5 | ☐ | `GEMINI_API_KEY` |
 | Groq | Fallback LLM for AI Assistant | Phase 5 | ☐ | `GROQ_API_KEY` |
 | Meta WhatsApp Cloud API | Daily brief and alerts on WhatsApp | FYP-2 | ☐ | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` |
@@ -82,6 +82,12 @@ Nothing to do. CI runs automatically from `.github/workflows/ci.yml` on every pu
 ## Email (Gmail SMTP or Mailtrap)
 
 Needed in Phase 2. Pick one.
+
+### Without email (development)
+
+Email is **optional** in development. Leave `SMTP_HOST` empty in `.env`. The backend then prints every email (invite and password reset links) in the terminal where `uvicorn` runs. Copy the link from there.
+
+`FRONTEND_URL` (default `http://localhost:5173`) is the start of every link in these emails.
 
 ### Option A: Gmail SMTP with an app password
 
