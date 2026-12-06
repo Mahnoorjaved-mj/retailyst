@@ -10,10 +10,36 @@ export const pricingApp: AppInfo = {
   tagline: "Margins and price suggestions",
 };
 
-// Core mounts these routes inside the logged-in layout. Pages load on demand.
+// Core mounts these routes inside the logged-in layout. The layout and each page load on demand.
 export const pricingRoutes: RouteObject[] = [
   {
     path: "pricing",
-    lazy: async () => ({ Component: (await import("./pages/PricingHomePage")).default }),
+    lazy: async () => ({ Component: (await import("./components/PricingLayout")).default }),
+    children: [
+      {
+        index: true,
+        lazy: async () => ({ Component: (await import("./pages/OverviewPage")).default }),
+      },
+      {
+        path: "margins",
+        lazy: async () => ({ Component: (await import("./pages/MarginsPage")).default }),
+      },
+      {
+        path: "cost-alerts",
+        lazy: async () => ({ Component: (await import("./pages/CostAlertsPage")).default }),
+      },
+      {
+        path: "suggestions",
+        lazy: async () => ({ Component: (await import("./pages/SuggestionsPage")).default }),
+      },
+      {
+        path: "sensitivity",
+        lazy: async () => ({ Component: (await import("./pages/SensitivityPage")).default }),
+      },
+      {
+        path: "rules",
+        lazy: async () => ({ Component: (await import("./pages/RulesPage")).default }),
+      },
+    ],
   },
 ];
