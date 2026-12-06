@@ -8,7 +8,7 @@ Add a new entry at the top at the end of each phase.
 
 ### Added
 
-- Project structure: modular monolith with `core/`, `apps/` (assortment, stock, pricing, assistant), `shared/`, `tests/`, `ml/`, `tools/` and `docs/`.
+- Project structure: modular monolith with `core/`, one folder per app (`assortment/`, `stock/`, `pricing/`, `assistant/`), `shared/`, `tests/`, `ml/`, `tools/` and `docs/`.
 - Docs system: project docs in `docs/`, decision records in `docs/decisions/`, five docs per app, `INTEGRATIONS.md` and this changelog.
 - FastAPI skeleton with `main.py` and settings from `.env`.
 - Health route `GET /api/v1/health` with database check (503 when the database is down).
@@ -24,3 +24,9 @@ Add a new entry at the top at the end of each phase.
 - Shared frontend parts: Button, Card, Input, Spinner, PageHeader and API client.
 - Backend tests (pytest + httpx2) and frontend tests (Vitest + Testing Library).
 - CI on GitHub Actions: Ruff, pytest with a postgres:16 container, ESLint, Vitest and build.
+
+### Structure change (6 Dec 2026)
+
+- Moved the four apps from `apps/<app>/` to the repo root: `assortment/`, `stock/`, `pricing/`, `assistant/`.
+- Python imports are now `<app>.backend...`; frontend aliases point to `<app>/frontend`.
+- No behaviour change.

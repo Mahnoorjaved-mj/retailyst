@@ -14,4 +14,4 @@ All routes are under `/api/v1/assortment` and need a logged-in user. The store I
 
 To be decided in Phase 3. Likely areas: frequent item sets, bundles, recommendations for a product, shelf suggestions, branch comparison, seasonal view.
 
-Code: `apps/assortment/backend/router.py`.
+Code: `assortment/backend/router.py`.

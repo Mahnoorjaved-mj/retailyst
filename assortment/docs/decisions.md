@@ -6,7 +6,7 @@ Project-wide decisions are in [docs/decisions](../../../docs/decisions/README.md
 
 | Date | Decision | Reason |
 |------|----------|--------|
-| 2026-12-06 | The existing Assortment dashboard (FastAPI + React + PostgreSQL, FP-Growth) will be moved into `apps/assortment/` in Phase 3. | Reuses working code and saves time. It must be changed to use core login, store ID from the token and shared components. |
+| 2026-12-06 | The existing Assortment dashboard (FastAPI + React + PostgreSQL, FP-Growth) will be moved into `assortment/` in Phase 3. | Reuses working code and saves time. It must be changed to use core login, store ID from the token and shared components. |
 | 2026-12-06 | FP-Growth is the main method. Apriori is the baseline. | FP-Growth is faster on many bills. Apriori is simple and well known, so it is a fair comparison. |
 | 2026-12-06 | Compare recommendations against a most-popular-items baseline using HitRate@5. | Shows that the app gives better suggestions than simply listing best sellers. |
 | 2026-12-06 | Results are calculated per store and can be filtered by branch. | Buying patterns differ by branch; stores must never see each other's data. |

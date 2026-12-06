@@ -27,15 +27,14 @@ retailyst/
     frontend/             Vite root: login page, layout, routing
     scripts/              seed_super_admin.py
     docs/
-  apps/
-    assortment/ stock/ pricing/ assistant/
-      backend/router.py   routes under /api/v1/<app>
-      frontend/routes.tsx + pages/
-      docs/
+  assortment/ stock/ pricing/ assistant/   one folder per child app, at the repo root
+    backend/router.py     routes under /api/v1/<app>
+    frontend/routes.tsx + pages/
+    docs/
   shared/
     backend/              helpers used by more than one app
     frontend/             Button, Card, Input, Spinner, PageHeader, API client
-  tests/                  conftest.py, core/, apps/
+  tests/                  conftest.py, helpers.py, core/, test_app_ping.py
   ml/                     notebooks, evaluation (data is git-ignored)
   tools/                  later: pos_simulator.py
   docs/                   project documents

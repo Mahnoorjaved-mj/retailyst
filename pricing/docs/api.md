@@ -14,4 +14,4 @@ All routes are under `/api/v1/pricing` and need a logged-in user. The store ID c
 
 To be decided in Phase 5. Likely areas: margins, cost change alerts, price sensitivity, owner rules, suggestions, approval list, export.
 
-Code: `apps/pricing/backend/router.py`.
+Code: `pricing/backend/router.py`.

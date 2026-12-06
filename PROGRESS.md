@@ -8,7 +8,7 @@ Purpose: what is done, what is next, and open questions. Update it at the end of
 
 ## Phase 1 checklist
 
-- [x] Project structure: `core/`, `apps/<app>/`, `shared/`, `tests/`, `ml/`, `tools/`, `docs/`
+- [x] Project structure: `core/`, `assortment/`, `stock/`, `pricing/`, `assistant/`, `shared/`, `tests/`, `ml/`, `tools/`, `docs/`
 - [x] Root files: `.gitignore`, `.gitattributes`, `.env.example`, `requirements*.txt`, `pyproject.toml`
 - [x] FastAPI skeleton (`main.py`) and `GET /api/v1/health`
 - [x] Settings from `.env` (`core/backend/config.py`)
@@ -31,6 +31,7 @@ Purpose: what is done, what is next, and open questions. Update it at the end of
 
 | Date | Note |
 |---|---|
+| 2026-12-06 | Structure change: the four apps moved from `apps/<app>/` to the repo root (`<app>/`). Imports, aliases, configs and docs updated. 17 backend tests, 2 frontend tests, lint and build pass. See ADR 0002. |
 | 2026-12-06 | Phase 1 finished. Backend: 17 tests pass on a local PostgreSQL 16 (no Neon `.env` existed yet). Frontend: lint, typecheck, 2 Vitest tests and build pass. |
 
 ## Next
@@ -44,4 +45,3 @@ Purpose: what is done, what is next, and open questions. Update it at the end of
 | 1 | Refresh tokens are stateless, so logout does not revoke them. Store them in the database (rotation + revoke) before deployment? | 2026-12-06 | Team |
 | 2 | Tokens are in browser `localStorage`. Move to httpOnly cookies before deployment? | 2026-12-06 | Team |
 | 3 | Login has no rate limit yet. Add a simple per-email limit in the database (no Redis)? | 2026-12-06 | Team |
-| 4 | Pushing from this PC failed: the saved GitHub login (`ibrahim123-sia`) has no write access to `Mahnoorjaved-mj/retailyst`. Add that account as a collaborator, or sign in as the repo owner. | 2026-12-06 | Mahnoor |

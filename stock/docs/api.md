@@ -14,4 +14,4 @@ All routes are under `/api/v1/stock` and need a logged-in user. The store ID com
 
 To be decided in Phase 4. Likely areas: forecasts per product and branch, reorder list, stock-out alerts, dead stock.
 
-Code: `apps/stock/backend/router.py`.
+Code: `stock/backend/router.py`.

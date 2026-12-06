@@ -6,7 +6,7 @@ Purpose: Shared rules for code, folders, API, Git and docs so the team works the
 
 | Folder | Rule |
 |--------|------|
-| `apps/<app>/` | The app owner edits only their own app folder. |
+| `assortment/`, `stock/`, `pricing/`, `assistant/` | The app owner edits only their own app folder. |
 | `core/` | Changes need a review from a teammate. |
 | `shared/` | Changes need a review from a teammate. Used by more than one app. |
 | `docs/` | Anyone can edit. Keep it in sync with the code. |
@@ -33,11 +33,12 @@ Purpose: Shared rules for code, folders, API, Git and docs so the team works the
 ## Git
 
 1. Create a branch for each task from `main`.
-2. Commit small steps.
+2. Make small commits and push each one as soon as it passes the checks. Do not push a lot of work at once.
 3. Open a pull request.
 4. At least one teammate reviews it.
 5. CI must pass.
 6. Merge. No direct push to `main`.
+7. If a commit cannot be pushed (for example no access), stop and tell the team.
 
 ## Commit messages
 
