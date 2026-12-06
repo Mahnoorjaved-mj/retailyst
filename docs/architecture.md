@@ -17,8 +17,7 @@ See [decisions/0001-modular-monolith.md](decisions/0001-modular-monolith.md) and
 ```
 retailyst/
   main.py                 FastAPI app; includes core routers and every app router
-  requirements.txt        Python runtime packages
-  requirements-dev.txt    Python test and lint packages
+  requirements/           base.txt (runtime) and dev.txt (tests and lint)
   pyproject.toml          Ruff and pytest settings
   pyproject.toml          Ruff, pytest and Alembic settings ([tool.alembic])
   package.json, vite.config.ts, tsconfig.json, eslint.config.js   frontend tooling

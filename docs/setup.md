@@ -29,7 +29,7 @@ Run these in PowerShell from the repo root.
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
+pip install -r requirements/dev.txt
 npm install
 Copy-Item .env.example .env
 ```

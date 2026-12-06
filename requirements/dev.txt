@@ -1,0 +1,6 @@
+# Packages for tests and code quality (includes base.txt). Install with: pip install -r requirements/dev.txt
+-r base.txt
+pytest==9.2.0
+# Starlette's TestClient uses httpx2 (the successor of httpx).
+httpx2==2.18.0
+ruff==0.17.6

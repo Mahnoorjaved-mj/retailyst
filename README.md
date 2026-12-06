@@ -193,8 +193,7 @@ retailyst/
   main.py                  FastAPI entry point
   vite.config.ts           frontend build, aliases and test settings
   package.json             frontend packages and npm scripts
-  requirements.txt         Python runtime packages
-  requirements-dev.txt     Python test and lint packages
+  requirements/            base.txt (runtime) and dev.txt (tests and lint)
   .env.example             template for .env
 ```
 
@@ -223,7 +222,7 @@ cd retailyst
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
+pip install -r requirements/dev.txt
 ```
 
 > **Tip:** If PowerShell says running scripts is disabled, run this once and try again:
