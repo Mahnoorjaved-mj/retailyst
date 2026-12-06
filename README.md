@@ -296,6 +296,16 @@ npm run dev
 
 Open http://localhost:5173 and log in with `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD`.
 
+### 11. Try it with demo data
+
+1. As Super Admin: **Admin > Stores > Create store**, then on the store's **Store Admin** tab invite a Store Admin.
+2. Without SMTP settings the invite link is printed in the backend terminal. Open it and set a password.
+3. As Store Admin: **Settings > Branches**, add `BR01`, `BR02` and `BR03`.
+4. Make the demo files: `python tools/make_demo_data.py` (written to `ml/data/demo/`).
+5. **Data > Upload data**: upload `products.csv`, then `sales.csv`, then `stock.csv`. Check the report, the readiness page and product matching.
+
+Details: [tools/README.md](tools/README.md#try-the-demo-data).
+
 Full guide and troubleshooting: [docs/setup.md](docs/setup.md).
 
 ## Environment variables
@@ -313,6 +323,12 @@ All values live in `.env` at the repo root. Never commit `.env`.
 | `CORS_ORIGINS` | Frontend addresses allowed to call the API, comma separated | `http://localhost:5173,http://127.0.0.1:5173` | No (default `http://localhost:5173`) |
 | `SUPER_ADMIN_EMAIL` | Email of the first super admin | `admin@example.com` | For the seed script |
 | `SUPER_ADMIN_PASSWORD` | Password of the first super admin (8+ characters) | `change-me-strong-password` | For the seed script |
+| `FRONTEND_URL` | Start of the links in invite and reset emails | `http://localhost:5173` | No (default `http://localhost:5173`) |
+| `SMTP_HOST` | Email server. Leave empty to print emails in the backend terminal | `smtp.gmail.com` | No |
+| `SMTP_PORT` | Email server port | `587` | No (default `587`) |
+| `SMTP_USER` | Email login | your Gmail address | No |
+| `SMTP_PASSWORD` | Email password (Gmail: an app password) | 16-character app password | No |
+| `SMTP_FROM` | Sender shown in emails | `Retailyst <no-reply@example.com>` | No |
 | `VITE_API_URL` | Backend address used by the frontend | `http://localhost:8000` | No (default `http://localhost:8000`) |
 
 Where each value comes from: [INTEGRATIONS.md](INTEGRATIONS.md).
@@ -368,7 +384,7 @@ GitHub Actions runs the same checks on every pull request and on every push to `
 | Phase | Dates | Goal | Status |
 |-------|-------|------|--------|
 | 1 – Setup | 6–13 Dec 2026 | Repo structure, docs, FastAPI skeleton, core tables, login, CI, React login and layout | Done |
-| 2 – Platform + Data Hub | 14–27 Dec 2026 | Stores, branches, users, app and feature switches, user access, CSV/Excel upload with checks and name matching | In progress |
+| 2 – Platform + Data Hub | 14–27 Dec 2026 | Stores, branches, users, app and feature switches, user access, CSV/Excel upload with checks and name matching | Done |
 | 3 – Assortment + webhook | 28 Dec 2026 – 10 Jan 2027 | Move in the existing Assortment dashboard, FP-Growth, POS webhook with HMAC, POS simulator | Planned |
 | 4 – Stock | 11–24 Jan 2027 | Demand forecast, reorder list, stock-out alerts, dead stock | Planned |
 | 5 – Pricing + AI Assistant basic | 25–31 Jan 2027 | Margin view, cost alerts, price sensitivity, basic assistant with tool calling | Planned |

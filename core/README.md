@@ -25,4 +25,4 @@ Core is the base that every Retailyst app runs on. It handles login, stores, bra
 ## Status
 
 - Phase 1: done – login with access and refresh tokens.
-- Phase 2: in progress – stores, users, access, Data Hub.
+- Phase 2: done – stores, branches, users, access control, invites and password reset, Data Hub (upload, checks, report, product matching, readiness).

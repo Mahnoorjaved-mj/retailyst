@@ -4,6 +4,27 @@ Purpose: Record what was added or changed in each phase of Retailyst.
 
 Add a new entry at the top at the end of each phase.
 
+## Phase 2 – Platform core and Data Hub (14–27 Dec 2026, finished early on 6 Dec 2026)
+
+### Added
+
+- Migrations 0002 and 0003: store settings (date format, tax mode, week start, suspended at), feature switches, user app and branch access, user permissions, invites, and the Data Hub tables (products, bills, bill lines, stock levels, cost history, uploads, upload errors, column mappings, product match suggestions).
+- Feature registry (`core/backend/features.py`) and `require_access(...)` with a fixed order of checks (ADR 0010).
+- Super Admin API and screens: stores (create, edit, suspend, reactivate), app and feature switches, first Store Admin invite, audit log.
+- Store Admin API and screens: store settings, branches, users (invite, edit, deactivate, resend invite), user access (apps, branches, three permissions).
+- Invites, accept invite, forgot password and reset password with one-time hashed links; email over SMTP or printed in the console.
+- Data Hub: CSV and Excel upload, mapping guess and saved mapping, row checks with reasons, background loading, duplicate bills skipped, upload report and rejected rows CSV, delete upload, readiness per app, template files.
+- Product matching with RapidFuzz (same category, score 90+); merge or reject by a person only (ADR 0011).
+- `tools/make_demo_data.py`: demo store with 3 branches, 300 products, about 118,000 sales rows and planted bad rows.
+- Tests: access matrix, multi-tenant isolation, invites, every upload check, mapping, dates, duplicates, delete, matching. Frontend tests for the upload wizard and login redirect.
+- ADRs 0009 (upload limits), 0010 (feature registry and access order), 0011 (no automatic product merge).
+
+### Changed
+
+- Users of a suspended store get 403 with a clear message instead of 401.
+- `users.password_hash` can be empty until an invited user sets a password.
+- App `/ping` routes now run the full access check.
+
 ## Phase 1 – Setup (6–13 Dec 2026)
 
 ### Added
