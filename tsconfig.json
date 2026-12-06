@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@core/*": ["./core/frontend/*"],
+      "@shared/*": ["./shared/frontend/*"],
+      "@assortment/*": ["./apps/assortment/frontend/*"],
+      "@stock/*": ["./apps/stock/frontend/*"],
+      "@pricing/*": ["./apps/pricing/frontend/*"],
+      "@assistant/*": ["./apps/assistant/frontend/*"]
+    }
+  },
+  "include": ["core/frontend", "shared/frontend", "apps/*/frontend", "vitest.setup.ts"]
+}
