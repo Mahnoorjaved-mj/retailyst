@@ -48,7 +48,7 @@ def main() -> int:
     os.environ.setdefault("SCHEDULER_ENABLED", "false")
 
     # Import after DATABASE_URL is set: settings are read on import.
-    from sqlalchemy import select
+    from sqlalchemy import delete, select
 
     from core.backend.config import settings
     from core.backend.database import SessionLocal
@@ -78,7 +78,9 @@ def main() -> int:
         old = db.scalar(select(Store).where(Store.name == STORE_NAME))
         if old:
             print(f"Removing the old {STORE_NAME} and all its data ...")
-            db.delete(old)
+            # A plain DELETE: every table has ON DELETE CASCADE on store_id, so the database
+            # removes the data (the ORM would try to unlink the branches first and fail).
+            db.execute(delete(Store).where(Store.id == old.id))
             db.commit()
 
         store = Store(name=STORE_NAME, country="PK", currency="PKR", timezone="Asia/Karachi")
