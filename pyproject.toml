@@ -1,0 +1,22 @@
+[project]
+name = "retailyst"
+version = "0.1.0"
+description = "Retailyst - data analyst SaaS for medium-size retail stores (FYP)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["node_modules", "dist", "ml/notebooks"]
+
+[tool.ruff.lint]
+# E/W: style, F: errors, I: import order, B: bug risks, UP: modern Python, SIM: simpler code
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "apps", "shared"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
