@@ -15,3 +15,17 @@ Run tools from the repo root with the venv active:
 .\.venv\Scripts\Activate.ps1
 python tools/make_demo_data.py
 ```
+
+`make_demo_data.py` options: `--out` (default `ml/data/demo`), `--days` (default 90),
+`--end-date YYYY-MM-DD` (default yesterday) and `--seed` (default 42). It writes
+`products.csv`, `sales.csv` (UTF-8 with BOM), `stock.csv` and `summary.json`. The sales file
+includes a few bad rows, duplicate lines and refunds on purpose, to test the upload checks.
+`ml/data/` is git-ignored, so the generated files stay local.
+
+## Try the demo data
+
+1. Run `python tools/make_demo_data.py`.
+2. Log in as a Store Admin. Add branches with codes `BR01`, `BR02` and `BR03` (Settings > Branches).
+3. In **Data > Upload data**, upload in this order: `products.csv` (kind Products), `sales.csv` (Sales), `stock.csv` (Stock).
+4. Expected report for `sales.csv` (seed 42): about 118,000 rows, 12 rejected (10 bad rows + 2 duplicate lines), the rest loaded. Uploading it again loads nothing: every bill is "already loaded".
+5. **Data > Product matching** shows the 10 name variants (for example "Coca Cola 1.5L" and "Coca-Cola 1.5L").
