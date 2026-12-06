@@ -158,21 +158,23 @@ def links_to_text(body: str, source: Path) -> str:
 
 
 def embed_images(body: str, source: Path) -> str:
+    """Local images are embedded. Remote images (for example status badges) become their alt
+    text, so the build never needs the internet."""
+
     def replace(match: re.Match) -> str:
-        src = match.group(1)
+        tag = match.group(0)
+        src = re.search(r'src="([^"]*)"', tag).group(1)
         if src.startswith(("http://", "https://")):
-            return "<img"  # replaced below by its alt text (remote images are not fetched)
+            alt = re.search(r'alt="([^"]*)"', tag)
+            return alt.group(1) if alt else ""
         if src.startswith("data:"):
-            return match.group(0)
+            return tag
         path = (source.parent / src).resolve()
         if not path.exists():
-            return f"<p><i>[missing image: {html.escape(src)}]</i></p>"
-        return match.group(0).replace(src, path.as_uri())
+            return f"<i>[missing image: {html.escape(src)}]</i>"
+        return tag.replace(src, path.as_uri())
 
-    body = re.sub(r'<img [^>]*src="([^"]*)"', replace, body)
-    # Remote images (for example status badges) become their alt text.
-    body = re.sub(r'<img alt="([^"]*)" src="https?://[^"]*"\s*/?>', r"", body)
-    return re.sub(r"<img(?![^>]*src=)[^>]*>", "", body)
+    return re.sub(r"<img [^>]*>", replace, body)
 
 
 def section_html(path: Path) -> str:
