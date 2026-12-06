@@ -23,6 +23,7 @@ Each app keeps five files in its own `docs/` folder: README, decisions, criteria
 | App | Docs |
 |-----|------|
 | Core (parent platform) | [core/docs/README.md](../core/docs/README.md) |
+| POS webhook guide (for stores) | [core/docs/pos-webhook.md](../core/docs/pos-webhook.md) |
 | Assortment | [assortment_app/docs/README.md](../assortment_app/docs/README.md) |
 | Stock | [stock_app/docs/README.md](../stock_app/docs/README.md) |
 | Pricing | [pricing_app/docs/README.md](../pricing_app/docs/README.md) |

@@ -369,6 +369,7 @@ GitHub Actions runs the same checks on every pull request and on every push to `
 |----------|----------------|
 | [docs/README.md](docs/README.md) | Index of all project docs |
 | [core/docs/README.md](core/docs/README.md) | Parent platform (core) |
+| [core/docs/pos-webhook.md](core/docs/pos-webhook.md) | How a store connects its POS (webhook guide) |
 | [assortment_app/docs/README.md](assortment_app/docs/README.md) | Assortment app |
 | [stock_app/docs/README.md](stock_app/docs/README.md) | Stock app |
 | [pricing_app/docs/README.md](pricing_app/docs/README.md) | Pricing app |

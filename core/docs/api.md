@@ -101,49 +101,27 @@ Each app has `GET /{app}/ping`. It uses the access check (store active → app o
 
 ## POS webhook (Phase 3)
 
+Full guide for stores and POS companies: [pos-webhook.md](pos-webhook.md).
+
 | Method | Path | Who | Description |
 |--------|------|-----|-------------|
-| GET | `/store/webhook-keys` | Store admin | Keys of the store (no secrets) |
-| POST | `/store/webhook-keys` | Store admin | `{label}` → key with `key_id`, `secret` (shown once) and `endpoint`. 503 if the server has no `WEBHOOK_SIGNING_SECRET` |
-| POST | `/store/webhook-keys/{id}/revoke` | Store admin | The key stops working at once |
-| POST | `/webhooks/pos/sales` | POS (signed) | Send 1–500 bills. No user token: signed with HMAC (below) |
+| POST | `/ingest/sales` | POS (signed) | 1–500 bills. **202** queued, **200** `{"duplicate": true}` if every bill is already saved, or `{"test": true, ...}` for a test sale |
+| GET | `/store/webhook` | Store admin | Status: key, connected, last sale time, requests today, recent problems |
+| POST | `/store/webhook/rotate` | Store admin | Make a new key (the old one stops working). Reply has `key_id`, `secret` (shown once) and `endpoint` |
+| POST | `/store/webhook/revoke` | Store admin | Turn the key off |
+| POST | `/store/webhook/test` | Store admin | Send a signed test sale through all checks. Nothing is saved |
+| GET | `/store/webhook/events?status=` | Store admin | Received requests with status `queued`, `processing`, `done`, `rejected`, `failed` or `test` |
+| POST | `/store/webhook/events/{id}/retry` | Store admin | Load a `failed` event again |
 
-### Sending sales
-
-Headers:
-
-```
-X-Retailyst-Key: whk_...
-X-Retailyst-Timestamp: 1765000000
-X-Retailyst-Signature: sha256=<hex of HMAC-SHA256(secret, "<timestamp>.<raw body>")>
-```
-
-Body:
-
-```json
-{
-  "bills": [
-    {
-      "branch_code": "BR01",
-      "bill_no": "BR01-000123",
-      "sold_at": "2026-12-06T14:30:00+05:00",
-      "is_refund": false,
-      "lines": [
-        {"sku": "SKU-00001", "product": "Nestle Milk Pak 1L", "qty": 2, "unit_price": 280.0, "discount": 0}
-      ]
-    }
-  ]
-}
-```
-
-Reply `200`: `{"received": 1, "accepted": 1, "duplicates": 0, "rejected": []}`. A bill sent again is counted in `duplicates` and not saved twice. Rejected bills list their reasons (same checks as file uploads).
+Headers for `/ingest/sales`: `X-Retailyst-Key-Id`, `X-Retailyst-Timestamp` (Unix seconds), `X-Retailyst-Signature: sha256=<HMAC-SHA256(secret, "<timestamp>.<raw body>")>`.
 
 | Code | When |
 |------|------|
 | 401 | Missing headers, unknown or revoked key, wrong signature, timestamp more than 5 minutes off |
 | 403 | Store suspended |
-| 413 | Body over 2 MB |
+| 413 | Body over 1 MB |
 | 422 | Wrong JSON shape |
+| 429 | More than 120 requests per store per minute (`Retry-After: 60`) |
 | 503 | `WEBHOOK_SIGNING_SECRET` not set on the server |
 
-Rules and reasons: [ADR 0013](../../docs/decisions/0013-pos-webhook-hmac.md).
+Rules: [ADR 0013](../../docs/decisions/0013-pos-webhook-hmac.md).

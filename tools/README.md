@@ -32,12 +32,21 @@ includes a few bad rows, duplicate lines and refunds on purpose, to test the upl
 
 ## POS simulator
 
-1. Set `WEBHOOK_SIGNING_SECRET` in `.env` and start the backend.
+1. Start the backend. `WEBHOOK_SIGNING_SECRET` must be set in `.env`.
 2. As Store Admin: **Settings > POS webhook > Create key**. Copy the Key ID and the Secret.
 3. Run:
    ```powershell
-   python tools/pos_simulator.py --key-id <key id> --secret <secret> --bills 20 --resend 3 --bad-signature
+   python tools/pos_simulator.py --store-key-id <key id> --secret <secret> --count 20 --rate 60 --duplicate 3 --bad 2
    ```
-4. Expected: every bill accepted; the 3 resent bills come back as `duplicates`; the bad signature gets `401`.
+4. It prints one line per bill. Expected: `202` for new bills, `200 {"duplicate": true}` for the 3 resent bills. The 2 bad bills are queued and then shown under **Problems** with their reasons.
 
-Options: `--branch BR02`, `--batch 50` (bills per request, max 500), `--products ml/data/demo/products.csv` (default; uses demo SKUs and prices), `--url` (default `http://localhost:8000/api/v1/webhooks/pos/sales`), `--seed`.
+| Option | Meaning | Default |
+|--------|---------|---------|
+| `--store-key-id`, `--secret` | The store's key | required |
+| `--url` | Ingest address | `http://localhost:8000/api/v1/ingest/sales` |
+| `--rate` | Bills per minute (0 = no wait) | 60 |
+| `--count` | Number of bills | 20 |
+| `--branch` | Branch code | `BR01` |
+| `--bad` | Number of invalid bills (zero quantity, negative price, unknown branch, future date) | 0 |
+| `--duplicate` | Bills sent a second time | 0 |
+| `--products` | Products CSV for realistic SKUs and prices | `ml/data/demo/products.csv` |
