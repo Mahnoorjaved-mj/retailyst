@@ -5,6 +5,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+import core.backend.datahub.models  # noqa: F401  (registers Data Hub tables)
 import core.backend.models  # noqa: F401  (registers core tables)
 from core.backend.config import settings
 from core.backend.database import Base

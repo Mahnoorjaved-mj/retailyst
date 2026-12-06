@@ -1,5 +1,6 @@
-"""Core platform tables: stores, branches, users, app switches and audit log.
+"""Core platform tables: stores, branches, users, access, invites and audit log.
 
+Data Hub tables are in core/backend/datahub/models.py.
 Every change here needs an Alembic migration and an update to docs/database.md.
 """
 
@@ -22,6 +23,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.backend.database import Base
+from core.backend.features import AppKey
+
+__all__ = ["AppKey"]  # re-exported for older imports
 
 
 class Role(StrEnum):
@@ -30,27 +34,40 @@ class Role(StrEnum):
     STAFF = "staff"
 
 
-class AppKey(StrEnum):
-    ASSORTMENT = "assortment"
-    STOCK = "stock"
-    PRICING = "pricing"
-    ASSISTANT = "assistant"
+DATE_FORMATS = ("DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD", "DD-MM-YYYY", "DD.MM.YYYY")
+TAX_MODES = ("inclusive", "exclusive")
+WEEK_DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 
-def _in_list(column: str, values: type[StrEnum]) -> str:
-    return f"{column} IN ({', '.join(repr(v.value) for v in values)})"
+def _in_list(column: str, values) -> str:
+    return f"{column} IN ({', '.join(repr(str(v)) for v in values)})"
 
 
 class Store(Base):
     __tablename__ = "stores"
-    __table_args__ = (CheckConstraint("status IN ('active', 'suspended')", name="status"),)
+    __table_args__ = (
+        CheckConstraint("status IN ('active', 'suspended')", name="status"),
+        CheckConstraint(_in_list("date_format", DATE_FORMATS), name="date_format"),
+        CheckConstraint(_in_list("tax_mode", TAX_MODES), name="tax_mode"),
+        CheckConstraint(_in_list("week_start", WEEK_DAYS), name="week_start"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(200))
     country: Mapped[str] = mapped_column(String(2), comment="ISO 3166-1 alpha-2, e.g. PK")
     currency: Mapped[str] = mapped_column(String(3), comment="ISO 4217, e.g. PKR")
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Karachi")
+    date_format: Mapped[str] = mapped_column(
+        String(20), default="DD/MM/YYYY", server_default="DD/MM/YYYY"
+    )
+    tax_mode: Mapped[str] = mapped_column(
+        String(10), default="inclusive", server_default="inclusive"
+    )
+    week_start: Mapped[str] = mapped_column(String(9), default="monday", server_default="monday")
     status: Mapped[str] = mapped_column(String(20), default="active")
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     branches: Mapped[list["Branch"]] = relationship(back_populates="store")
@@ -84,7 +101,9 @@ class User(Base):
     )
     email: Mapped[str] = mapped_column(String(320), unique=True, comment="Stored in lower case")
     full_name: Mapped[str] = mapped_column(String(200))
-    password_hash: Mapped[str] = mapped_column(String(255))
+    password_hash: Mapped[str | None] = mapped_column(
+        String(255), comment="NULL until the user accepts the invite"
+    )
     role: Mapped[str] = mapped_column(String(20))
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -93,7 +112,7 @@ class User(Base):
 
 
 class StoreApp(Base):
-    """Which child apps are switched on for a store."""
+    """Which child apps are switched on for a store. No row = default from features.py."""
 
     __tablename__ = "store_apps"
     __table_args__ = (CheckConstraint(_in_list("app_key", AppKey), name="app_key"),)
@@ -105,6 +124,75 @@ class StoreApp(Base):
     enabled: Mapped[bool] = mapped_column(default=False)
 
 
+class StoreFeature(Base):
+    """Which features are switched on for a store. No row = default from features.py."""
+
+    __tablename__ = "store_features"
+
+    store_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("stores.id", ondelete="CASCADE"), primary_key=True
+    )
+    feature_key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(default=False)
+
+
+class UserAppAccess(Base):
+    """Apps a staff user may open. Store admins can open every app of their store."""
+
+    __tablename__ = "user_app_access"
+    __table_args__ = (CheckConstraint(_in_list("app_key", AppKey), name="app_key"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    app_key: Mapped[str] = mapped_column(String(30), primary_key=True)
+
+
+class UserBranchAccess(Base):
+    """Branches a staff user may see. Store admins see every branch of their store."""
+
+    __tablename__ = "user_branch_access"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    branch_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("branches.id", ondelete="CASCADE"), primary_key=True
+    )
+
+
+class UserPermission(Base):
+    """Extra rights of a staff user. Store admins have all of them."""
+
+    __tablename__ = "user_permissions"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    can_upload: Mapped[bool] = mapped_column(default=False)
+    can_use_whatsapp: Mapped[bool] = mapped_column(default=False)
+    can_approve: Mapped[bool] = mapped_column(default=False)
+
+
+class Invite(Base):
+    """One-time link for a new user (kind 'invite') or a password reset ('password_reset')."""
+
+    __tablename__ = "invites"
+    __table_args__ = (CheckConstraint("kind IN ('invite', 'password_reset')", name="kind"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(20), default="invite", server_default="invite")
+    token_hash: Mapped[str] = mapped_column(
+        String(64), unique=True, comment="SHA-256 of the token; the token itself is never stored"
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
     __table_args__ = (Index("ix_audit_log_store_id_created_at", "store_id", "created_at"),)
@@ -113,7 +201,5 @@ class AuditLog(Base):
     store_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("stores.id", ondelete="SET NULL"))
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     action: Mapped[str] = mapped_column(String(100), comment="e.g. auth.login")
-    details: Mapped[dict[str, Any]] = mapped_column(
-        JSON().with_variant(JSONB(), "postgresql"), default=dict
-    )
+    details: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
