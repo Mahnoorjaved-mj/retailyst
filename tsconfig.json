@@ -17,19 +17,19 @@
     "paths": {
       "@core/*": ["./core/frontend/*"],
       "@shared/*": ["./shared/frontend/*"],
-      "@assortment/*": ["./assortment/frontend/*"],
-      "@stock/*": ["./stock/frontend/*"],
-      "@pricing/*": ["./pricing/frontend/*"],
-      "@assistant/*": ["./assistant/frontend/*"]
+      "@assortment/*": ["./assortment_app/frontend/*"],
+      "@stock/*": ["./stock_app/frontend/*"],
+      "@pricing/*": ["./pricing_app/frontend/*"],
+      "@assistant/*": ["./assistant_app/frontend/*"]
     }
   },
   "include": [
     "core/frontend",
     "shared/frontend",
-    "assortment/frontend",
-    "stock/frontend",
-    "pricing/frontend",
-    "assistant/frontend",
+    "assortment_app/frontend",
+    "stock_app/frontend",
+    "pricing_app/frontend",
+    "assistant_app/frontend",
     "vite.config.ts"
   ]
 }

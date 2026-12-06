@@ -8,7 +8,7 @@ import { defineConfig } from "vite";
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 // One frontend for the whole repo. The Vite root is core/frontend; each app's
-// screens live in <app>/frontend (assortment, stock, pricing, assistant) and are reached through the aliases below.
+// screens live in <app>_app/frontend (assortment_app, stock_app, ...) and are reached through the aliases below.
 export default defineConfig({
   root: fromRoot("./core/frontend"),
   envDir: fromRoot("."), // read VITE_* values from the root .env
@@ -17,10 +17,10 @@ export default defineConfig({
     alias: {
       "@core": fromRoot("./core/frontend"),
       "@shared": fromRoot("./shared/frontend"),
-      "@assortment": fromRoot("./assortment/frontend"),
-      "@stock": fromRoot("./stock/frontend"),
-      "@pricing": fromRoot("./pricing/frontend"),
-      "@assistant": fromRoot("./assistant/frontend"),
+      "@assortment": fromRoot("./assortment_app/frontend"),
+      "@stock": fromRoot("./stock_app/frontend"),
+      "@pricing": fromRoot("./pricing_app/frontend"),
+      "@assistant": fromRoot("./assistant_app/frontend"),
     },
   },
   server: {
@@ -33,7 +33,9 @@ export default defineConfig({
   },
   test: {
     root: fromRoot("."),
-    include: ["{core,shared,assortment,stock,pricing,assistant}/**/*.test.{ts,tsx}"],
+    include: [
+      "{core,shared,assortment_app,stock_app,pricing_app,assistant_app}/**/*.test.{ts,tsx}",
+    ],
     environment: "jsdom",
     setupFiles: [fromRoot("./shared/frontend/test/setup.ts")],
   },

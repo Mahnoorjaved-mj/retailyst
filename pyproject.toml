@@ -14,7 +14,7 @@ extend-exclude = ["node_modules", "dist", "ml/notebooks"]
 select = ["E", "W", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "shared", "assortment", "stock", "pricing", "assistant"]
+known-first-party = ["core", "shared", "assortment_app", "stock_app", "pricing_app", "assistant_app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

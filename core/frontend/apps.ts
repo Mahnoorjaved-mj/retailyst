@@ -6,7 +6,7 @@ import { pricingApp, pricingRoutes } from "@pricing/routes";
 import type { AppInfo } from "@shared/lib/apps";
 import { stockApp, stockRoutes } from "@stock/routes";
 
-/** The four child apps, in sidebar order. Each app owns its screens in <app>/frontend. */
+/** The four child apps, in sidebar order. Each app owns its screens in <app>_app/frontend. */
 export const APPS: AppInfo[] = [assortmentApp, stockApp, pricingApp, assistantApp];
 
 export const APP_ROUTES: RouteObject[] = [

@@ -3,16 +3,16 @@
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from assistant.backend.router import router as assistant_router
-from assortment.backend.router import router as assortment_router
+from assistant_app.backend.router import router as assistant_router
+from assortment_app.backend.router import router as assortment_router
 from core.backend.config import settings
 from core.backend.routers import admin, auth, data, health, store
-from pricing.backend.router import router as pricing_router
-from stock.backend.router import router as stock_router
+from pricing_app.backend.router import router as pricing_router
+from stock_app.backend.router import router as stock_router
 
 API_PREFIX = "/api/v1"
 
-# Child apps: each one lives in <key>/ at the repo root and is mounted at /api/v1/<key>.
+# Child apps: each one lives in <key>_app/ at the repo root and is mounted at /api/v1/<key>.
 APP_ROUTERS: dict[str, APIRouter] = {
     "assortment": assortment_router,
     "stock": stock_router,
