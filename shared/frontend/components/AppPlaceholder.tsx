@@ -21,7 +21,7 @@ export function AppPlaceholder({ app, plannedFeatures, phase }: AppPlaceholderPr
 
   return (
     <>
-      <PageHeader title={app.name} description={app.description} />
+      <PageHeader title={app.name} tagline={app.tagline} description={app.description} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Coming soon">
           <p className="mb-3 text-sm text-slate-600">This app is planned for {phase}.</p>

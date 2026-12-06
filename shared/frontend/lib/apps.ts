@@ -6,4 +6,6 @@ export interface AppInfo {
   name: string;
   path: string;
   description: string;
+  /** A short line shown under the app name, for example "Products bought together". */
+  tagline: string;
 }

@@ -7,6 +7,7 @@ export const pricingApp: AppInfo = {
   name: "Pricing",
   path: "/pricing",
   description: "See margins, track cost changes and get price suggestions within your rules.",
+  tagline: "Margins and price suggestions",
 };
 
 // Core mounts these routes inside the logged-in layout. Pages load on demand.

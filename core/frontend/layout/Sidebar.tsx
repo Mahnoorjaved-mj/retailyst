@@ -6,6 +6,8 @@ import type { Me } from "../types";
 interface NavItem {
   to: string;
   label: string;
+  /** Small grey line under the label (an app's tagline). */
+  hint?: string;
 }
 
 interface NavSection {
@@ -18,7 +20,10 @@ function navSections(me: Me): NavSection[] {
   const sections: NavSection[] = [];
   const apps = APPS.filter((app) => me.apps.includes(app.key));
   if (apps.length > 0) {
-    sections.push({ title: "Apps", items: apps.map((app) => ({ to: app.path, label: app.name })) });
+    sections.push({
+      title: "Apps",
+      items: apps.map((app) => ({ to: app.path, label: app.name, hint: app.tagline })),
+    });
   }
   if (me.store_id && me.role !== "super_admin") {
     const data: NavItem[] = [];
@@ -87,7 +92,14 @@ export function Sidebar({ me }: { me: Me }) {
             {section.items.map((item) => (
               <NavLink key={item.to} to={item.to} className={navClass}>
                 <NavBadge letter={item.label[0]} />
-                {item.label}
+                {item.hint ? (
+                  <span className="min-w-0">
+                    <span className="block">{item.label}</span>
+                    <span className="block text-xs font-normal text-slate-500">{item.hint}</span>
+                  </span>
+                ) : (
+                  item.label
+                )}
               </NavLink>
             ))}
           </div>

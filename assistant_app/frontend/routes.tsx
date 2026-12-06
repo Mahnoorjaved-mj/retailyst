@@ -7,6 +7,7 @@ export const assistantApp: AppInfo = {
   name: "AI Assistant",
   path: "/assistant",
   description: "Ask questions about your store in plain language.",
+  tagline: "Ask anything about your store",
 };
 
 // Core mounts these routes inside the logged-in layout. Pages load on demand.
