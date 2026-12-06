@@ -320,6 +320,11 @@ All values live in `.env` at the repo root. Never commit `.env`.
 | `JWT_SECRET` | Secret key used to sign login tokens | a long random string | Yes |
 | `JWT_ACCESS_MINUTES` | Access token life in minutes | `15` | No (default `15`) |
 | `JWT_REFRESH_DAYS` | Refresh token life in days | `7` | No (default `7`) |
+| `REFRESH_REUSE_GRACE_SECONDS` | A refresh token used again within this time (two tabs) is refused but does not log the user out everywhere | `10` | No (default `10`) |
+| `LOGIN_MAX_FAILED_PER_EMAIL` | Failed logins per email before a wait (429) | `5` | No (default `5`) |
+| `LOGIN_MAX_FAILED_PER_IP` | Failed logins per IP address before a wait (429) | `30` | No (default `30`) |
+| `LOGIN_WINDOW_MINUTES` | Time window for the two login limits | `15` | No (default `15`) |
+| `UPLOAD_FILE_KEEP_DAYS` | Days the file of a failed upload is kept for **Retry** | `7` | No (default `7`) |
 | `CORS_ORIGINS` | Frontend addresses allowed to call the API, comma separated | `http://localhost:5173,http://127.0.0.1:5173` | No (default `http://localhost:5173`) |
 | `SUPER_ADMIN_EMAIL` | Email of the first super admin | `admin@example.com` | For the seed script |
 | `SUPER_ADMIN_PASSWORD` | Password of the first super admin (8+ characters) | `change-me-strong-password` | For the seed script |
@@ -331,6 +336,13 @@ All values live in `.env` at the repo root. Never commit `.env`.
 | `SMTP_FROM` | Sender shown in emails | `Retailyst <no-reply@example.com>` | No |
 | `WEBHOOK_SIGNING_SECRET` | Master secret for POS webhook keys. Empty = webhook off | a long random string | For the webhook |
 | `WEBHOOK_MAX_AGE_SECONDS` | How old a signed webhook request may be | `300` | No (default `300`) |
+| `LLM_PROVIDER` | AI Assistant provider tried first: `gemini` or `groq` | `gemini` | No (default `gemini`) |
+| `GEMINI_API_KEY` | Free Gemini key from Google AI Studio | `AIza...` | For the AI Assistant (this or Groq) |
+| `GEMINI_MODEL` | Gemini model with function calling | `gemini-2.5-flash` | No (default `gemini-2.5-flash`) |
+| `GROQ_API_KEY` | Free Groq key from the Groq console | `gsk_...` | For the AI Assistant (this or Gemini) |
+| `GROQ_MODEL` | Groq model with tool use | `llama-3.3-70b-versatile` | No (default `llama-3.3-70b-versatile`) |
+| `LLM_TIMEOUT_SECONDS` | Seconds before a provider counts as timed out (then the other one is tried once) | `30` | No (default `30`) |
+| `ASSISTANT_MONTHLY_QUESTIONS` | Answered AI questions per store per month | `300` | No (default `300`) |
 | `VITE_API_URL` | Backend address used by the frontend | `http://localhost:8000` | No (default `http://localhost:8000`) |
 
 Where each value comes from: [INTEGRATIONS.md](INTEGRATIONS.md).

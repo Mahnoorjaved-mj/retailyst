@@ -73,8 +73,13 @@ Phase 3 confirmed: mlxtend 0.25 for FP-Growth and Apriori; Python `hmac` for web
 ### Tool calling (AI Assistant)
 
 - What: The LLM picks one of our fixed, read-only data tools. Our code runs the tool and returns the numbers.
-- Used for: Plain-language answers, explanations and daily brief.
+- Used for: Plain-language answers (Phase 5). Explanations and the daily brief are FYP-2.
 - Numbers always come from our code, never from the model.
+- Phase 5 confirmed: Gemini REST `generateContent` with function declarations (main) and Groq's OpenAI-compatible chat completions with tools (fallback), called with `httpx`; no SDKs. Default models `gemini-2.5-flash` and `llama-3.3-70b-versatile` (check them on the providers' model pages).
+- Loop: question → model (only the tools of apps and features that are on and that the user can open) → tool calls → our code runs them (branch access checked inside every tool) → small JSON results (rounded, at most 15 rows, no IDs) → answer. At most 5 tool calls per question; then the model must answer with what it has.
+- Product names are matched to the store's products with RapidFuzz (WRatio, 90+ and clearly ahead of the next match; otherwise the model is told to ask which one). Branches by code or name.
+- Fallback: on 429, timeout or 5xx the same call is tried once on the other provider.
+- Measured on a 25-question test set for "Al-Noor Mart" (numbers within 1% and product names), target 85% correct. See `ml/eval/assistant_eval.py` and `assistant_app/docs/results.md`.
 
 ### RapidFuzz name matching (Core)
 

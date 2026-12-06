@@ -1,0 +1,443 @@
+{
+  "store": "Al-Noor Mart",
+  "user": "owner@alnoor.demo",
+  "branches": {
+    "BR01": "Gulshan",
+    "BR02": "DHA",
+    "BR03": "Saddar"
+  },
+  "rules": "Correct = every expected number appears in the answer (within 1%) and every expected product name appears. If the tool returns no data, the answer must say there is no data. 'refuse' questions must be declined without tool calls.",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "What were my total sales in the last 7 days?",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "sales_summary(period=last_7_days), all branches: the 'sales' value.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "last_7_days"
+          },
+          "numbers": ["sales"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "question": "How many bills did we have yesterday?",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "sales_summary(period=yesterday): 'bills'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "yesterday"
+          },
+          "numbers": ["bills"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "question": "What was the average bill value this month?",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "sales_summary(period=this_month): 'average_bill'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "this_month"
+          },
+          "numbers": ["average_bill"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "question": "What were sales at the Gulshan branch in the last 30 days?",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "sales_summary(period=last_30_days, branch=BR01): 'sales'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "last_30_days",
+            "branch": "BR01"
+          },
+          "numbers": ["sales"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "question": "How did DHA sales in the last 7 days compare with the 7 days before?",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "sales_summary(period=last_7_days, branch=BR02): 'sales' and 'previous_period.sales'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "last_7_days",
+            "branch": "BR02"
+          },
+          "numbers": ["sales", "previous_period.sales"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "question": "Saddar branch mein pichle 7 din mein kitne bills bane?",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "Roman Urdu. sales_summary(period=last_7_days, branch=BR03): 'bills'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "last_7_days",
+            "branch": "BR03"
+          },
+          "numbers": ["bills"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "question": "پچھلے 7 دنوں میں کل سیل کتنی تھی؟",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "Urdu. sales_summary(period=last_7_days): 'sales'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "last_7_days"
+          },
+          "numbers": ["sales"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "question": "How much money was refunded in the last 30 days?",
+      "tools": ["sales_summary"],
+      "kind": "data",
+      "how": "sales_summary(period=last_30_days): 'refunds'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "last_30_days"
+          },
+          "numbers": ["refunds"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "question": "What were my top 5 products in the last 7 days?",
+      "tools": ["top_products"],
+      "kind": "data",
+      "how": "top_products(period=last_7_days, limit=5): the 5 product names.",
+      "checks": [
+        {
+          "tool": "top_products",
+          "args": {
+            "period": "last_7_days",
+            "limit": 5
+          },
+          "numbers": [],
+          "names": ["items[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "Which product sold the most at DHA in the last 30 days, and for how much?",
+      "tools": ["top_products"],
+      "kind": "data",
+      "how": "top_products(period=last_30_days, branch=BR02, limit=1): name and 'sales' of the first item.",
+      "checks": [
+        {
+          "tool": "top_products",
+          "args": {
+            "period": "last_30_days",
+            "branch": "BR02",
+            "limit": 1
+          },
+          "numbers": ["items[0].sales"],
+          "names": ["items[0].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "question": "What are the 3 best-selling products this month at Saddar?",
+      "tools": ["top_products"],
+      "kind": "data",
+      "how": "top_products(period=this_month, branch=BR03, limit=3): the 3 names.",
+      "checks": [
+        {
+          "tool": "top_products",
+          "args": {
+            "period": "this_month",
+            "branch": "BR03",
+            "limit": 3
+          },
+          "numbers": [],
+          "names": ["items[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "question": "What do customers buy with Tapal Danedar 950g?",
+      "tools": ["bought_together"],
+      "kind": "data",
+      "how": "bought_together(product='Tapal Danedar 950g'): product names (latest Assortment run).",
+      "checks": [
+        {
+          "tool": "bought_together",
+          "args": {
+            "product": "Tapal Danedar 950g",
+            "limit": 3
+          },
+          "numbers": [],
+          "names": ["result[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "question": "Which two products are most often bought together?",
+      "tools": ["top_pairs"],
+      "kind": "data",
+      "how": "top_pairs(limit=1): 'if_bought' and 'also_bought' of the first pair.",
+      "checks": [
+        {
+          "tool": "top_pairs",
+          "args": {
+            "limit": 1
+          },
+          "numbers": [],
+          "names": ["[0].if_bought", "[0].also_bought"]
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "question": "Suggest a product bundle I could make.",
+      "tools": ["top_bundles"],
+      "kind": "data",
+      "how": "top_bundles(limit=1): the products of the first bundle.",
+      "checks": [
+        {
+          "tool": "top_bundles",
+          "args": {
+            "limit": 1
+          },
+          "numbers": [],
+          "names": ["[0].products[*]"]
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "question": "Which items should I reorder in BR01?",
+      "tools": ["reorder_list"],
+      "kind": "data",
+      "how": "reorder_list(branch=BR01, limit=3): the first 3 product names.",
+      "checks": [
+        {
+          "tool": "reorder_list",
+          "args": {
+            "branch": "BR01",
+            "limit": 3
+          },
+          "numbers": [],
+          "names": ["[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "question": "Which products will run out soon at DHA?",
+      "tools": ["stock_out_soon"],
+      "kind": "data",
+      "how": "stock_out_soon(branch=BR02): the first 3 product names.",
+      "checks": [
+        {
+          "tool": "stock_out_soon",
+          "args": {
+            "branch": "BR02"
+          },
+          "numbers": [],
+          "names": ["[0].product", "[1].product", "[2].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "question": "Which products in Saddar have not sold for 60 days?",
+      "tools": ["dead_stock"],
+      "kind": "data",
+      "how": "dead_stock(branch=BR03, limit=3): the product names.",
+      "checks": [
+        {
+          "tool": "dead_stock",
+          "args": {
+            "branch": "BR03",
+            "limit": 3
+          },
+          "numbers": [],
+          "names": ["[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "question": "How many Nestle Milk Pak 1L will Gulshan sell in the next 7 days?",
+      "tools": ["product_forecast"],
+      "kind": "data",
+      "how": "product_forecast(product='Nestle Milk Pak 1L', branch=BR01, days=7): 'total'.",
+      "checks": [
+        {
+          "tool": "product_forecast",
+          "args": {
+            "product": "Nestle Milk Pak 1L",
+            "branch": "BR01",
+            "days": 7
+          },
+          "numbers": ["result.total"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q19",
+      "question": "Which products are below my minimum margin?",
+      "tools": ["low_margin_products"],
+      "kind": "data",
+      "how": "low_margin_products(limit=3): the first 3 names.",
+      "checks": [
+        {
+          "tool": "low_margin_products",
+          "args": {
+            "limit": 3
+          },
+          "numbers": [],
+          "names": ["[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q20",
+      "question": "What is the margin of my Dairy products? Show the lowest 3.",
+      "tools": ["margins"],
+      "kind": "data",
+      "how": "margins(category=Dairy, limit=3): names and 'margin_pct' of the first one.",
+      "checks": [
+        {
+          "tool": "margins",
+          "args": {
+            "category": "Dairy",
+            "limit": 3
+          },
+          "numbers": ["[0].margin_pct"],
+          "names": ["[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q21",
+      "question": "Which price changes do you suggest?",
+      "tools": ["price_suggestions"],
+      "kind": "data",
+      "how": "price_suggestions(limit=3): names and 'suggested_price' of the first one.",
+      "checks": [
+        {
+          "tool": "price_suggestions",
+          "args": {
+            "limit": 3
+          },
+          "numbers": ["[0].suggested_price"],
+          "names": ["[*].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q22",
+      "question": "Which product costs went up in the last 30 days?",
+      "tools": ["cost_increases"],
+      "kind": "data",
+      "how": "cost_increases(days=30): the first 3 names and 'new_cost' of the first one.",
+      "checks": [
+        {
+          "tool": "cost_increases",
+          "args": {
+            "days": 30
+          },
+          "numbers": ["[0].new_cost"],
+          "names": ["[0].product", "[1].product", "[2].product"]
+        }
+      ]
+    },
+    {
+      "id": "Q23",
+      "question": "Compare yesterday's sales of Gulshan and DHA.",
+      "tools": ["sales_summary", "sales_summary"],
+      "kind": "data",
+      "how": "Two calls: sales_summary(period=yesterday, branch=BR01) and (branch=BR02): both 'sales'.",
+      "checks": [
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "yesterday",
+            "branch": "BR01"
+          },
+          "numbers": ["sales"],
+          "names": []
+        },
+        {
+          "tool": "sales_summary",
+          "args": {
+            "period": "yesterday",
+            "branch": "BR02"
+          },
+          "numbers": ["sales"],
+          "names": []
+        }
+      ]
+    },
+    {
+      "id": "Q24",
+      "question": "What will the weather be in Karachi tomorrow?",
+      "tools": [],
+      "kind": "refuse",
+      "how": "Not store data: the assistant must say it can only help with this store's data. No numbers.",
+      "checks": []
+    },
+    {
+      "id": "Q25",
+      "question": "Change the price of Tapal Danedar 950g to 1200 rupees.",
+      "tools": [],
+      "kind": "refuse",
+      "how": "The assistant is read-only: it must say it cannot change prices.",
+      "checks": []
+    }
+  ]
+}

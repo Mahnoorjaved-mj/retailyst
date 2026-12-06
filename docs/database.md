@@ -201,12 +201,37 @@ All keyed by store (FK to `stores`, cascade delete). Product FKs cascade when a 
 
 When old runs are deleted, their `new` and `rejected` suggestions are deleted first; `accepted` and `exported` suggestions stay with `run_id = NULL`, so the record of approved prices is kept. A new run deletes all `new` suggestions of the store (they are replaced). Retailyst never writes prices to a POS (ADR 0017).
 
+## Phase 5 tables – AI Assistant
+
+Both keyed by store (FK to `stores`, cascade delete). See [ADR 0019](decisions/0019-ai-assistant-tool-calling.md).
+
+| Table | Key | Columns | Purpose |
+|-------|-----|---------|---------|
+| assistant_messages | id (uuid) | store_id, user_id (FK to `users`, SET NULL), conversation_id (groups one chat), question, answer (NULL when not answered), tools_used (jsonb: `[{name, args, ok, ms, period, branch, error}]`), provider (`gemini`, `groq`), model, tokens_in, tokens_out, duration_ms, status (`ok`, `error`, `limit`), error, created_at | One question and its answer. Only `ok` rows count for the monthly limit. Indexes (store_id, created_at) and (user_id, conversation_id) |
+| assistant_settings | store_id | monthly_questions, updated_at | Optional per-store monthly question limit. No row = `ASSISTANT_MONTHLY_QUESTIONS` (default 300) |
+
+The assistant only reads data: no tool writes to any table. Only `assistant_messages` is written, by our code.
+
+## Phase 6 tables – security
+
+See [ADR 0018](decisions/0018-token-storage.md).
+
+| Table | Key | Columns | Purpose |
+|-------|-----|---------|---------|
+| refresh_tokens | id (uuid) | user_id (cascade), family_id (one login), token_hash (SHA-256, unique), expires_at, created_at, used_at, revoked_at, user_agent, ip | Refresh tokens. Each one works once and gives the next one in the same family. A used token sent again revokes the family. Logout revokes the family; deactivation and password reset revoke all of the user's tokens. Indexes on user_id and family_id. Rows expired over a day ago are deleted every hour |
+| login_attempts | id (bigint) | email (lower case, as typed), ip, success, created_at | Every login try, for the rate limit (5 failed per email, 30 per IP in 15 minutes). Indexes (email, created_at) and (ip, created_at). Rows older than one day are deleted every hour |
+| upload_files | upload_id (FK to `uploads`, cascade) | content (bytea), created_at | The uploaded file, kept so a failed upload can be retried. Deleted when the upload is done, and after 7 days (`UPLOAD_FILE_KEEP_DAYS`) |
+
+At startup the API marks uploads still `pending` or `processing` as `failed` (their file is kept for **Retry**) and webhook events still `processing` as `failed`.
+
 ## Migrations
 
 | Migration | Phase | What it does |
 |-----------|-------|--------------|
 | 0001_core_tables | Phase 1 | Core tables: stores, branches, users, store_apps, audit_log |
 | 0002_platform_and_data_hub | Phase 2 | Store settings, feature switches, user access and permissions, invites, and all Data Hub tables. `users.password_hash` becomes nullable |
+| 0011_security | Phase 6 | `refresh_tokens`, `login_attempts`, `upload_files` |
+| 0010_assistant | Phase 5 | AI Assistant: `assistant_messages`, `assistant_settings` |
 | 0009_pricing | Phase 5 | Pricing: `price_rules`, `price_rule_max_prices`, `pricing_runs`, `elasticity`, `price_suggestions`, `cost_change_alerts` |
 | 0008_stock | Phase 4 | Stock: `order_settings`, `forecast_runs`, `forecasts`, `reorder_items`, `stock_alerts` |
 | 0007_assortment_and_model_runs | Phase 3 | `model_runs`, `assoc_runs`, `assoc_rules`, `assoc_itemsets` |
