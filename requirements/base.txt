@@ -21,3 +21,5 @@ APScheduler==3.11.3
 # Stock app (Phase 4) and Pricing app (Phase 5)
 lightgbm==4.7.0
 statsmodels==0.15.0
+# AI Assistant (Phase 5): Gemini and Groq REST calls
+httpx==0.29.0

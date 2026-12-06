@@ -21,6 +21,15 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_access_minutes: int = 15
     jwt_refresh_days: int = 7
+    # A refresh token used twice within this many seconds (two browser tabs refreshing at
+    # the same moment) is refused but does not log the user out everywhere (ADR 0018).
+    refresh_reuse_grace_seconds: int = 10
+
+    # Login rate limit, counted in the login_attempts table (no Redis).
+    login_max_failed_per_email: int = 5
+    login_max_failed_per_ip: int = 30
+    login_window_minutes: int = 15
+
     cors_origins: str = "http://localhost:5173"
     super_admin_email: str | None = None
     super_admin_password: str | None = None
@@ -47,6 +56,18 @@ class Settings(BaseSettings):
     # Background jobs (APScheduler inside the API process). Off when ENV=test.
     scheduler_enabled: bool = True
     assortment_rerun_minutes: int = 15
+    # Files of failed uploads are kept for a Retry, then deleted after this many days.
+    upload_file_keep_days: int = 7
+
+    # AI Assistant (Phase 5). Free keys from Google AI Studio and the Groq console.
+    # Without any key the assistant shows "not set up" instead of answering.
+    llm_provider: str = "gemini"  # gemini or groq: which one is tried first
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    groq_api_key: str | None = None
+    groq_model: str = "llama-3.3-70b-versatile"
+    llm_timeout_seconds: float = 30
+    assistant_monthly_questions: int = 300  # per store; assistant_settings can override it
 
     @field_validator("database_url")
     @classmethod
