@@ -40,6 +40,8 @@ jobs:
         run: ruff format --check .
       - name: Tests
         run: pytest
+      - name: Docs PDF build (check only)
+        run: python tools/build_docs_pdf.py --check
 
   frontend:
     name: Frontend (ESLint + Vitest + build)

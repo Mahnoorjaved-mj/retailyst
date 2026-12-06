@@ -4,3 +4,6 @@ pytest==9.2.0
 # Starlette's TestClient uses httpx2 (the successor of httpx).
 httpx2==2.18.0
 ruff==0.17.6
+# Build the docs as PDFs (tools/build_docs_pdf.py)
+Markdown==3.11.4
+xhtml2pdf==0.2.29
