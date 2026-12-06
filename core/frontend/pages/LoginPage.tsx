@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
 import { Alert, Button, Input } from "@shared/index";
 
@@ -69,6 +69,11 @@ export default function LoginPage() {
           >
             {submitting ? "Logging in..." : "Log in"}
           </Button>
+          <p className="text-center text-sm">
+            <Link to="/forgot-password" className="font-medium text-brand-700 hover:underline">
+              Forgot password?
+            </Link>
+          </p>
         </form>
       </div>
     </div>
