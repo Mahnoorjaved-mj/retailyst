@@ -119,6 +119,7 @@ def _save(db: Session, run: AssocRun, rules, bundles) -> None:
 
 def _prune_old_runs(db: Session, run: AssocRun) -> None:
     """Keep only the newest KEEP_RUNS finished runs for this store and branch."""
+    db.flush()  # sessions do not autoflush: write this run's new status first
     same_scope = (
         AssocRun.branch_id.is_(None)
         if run.branch_id is None

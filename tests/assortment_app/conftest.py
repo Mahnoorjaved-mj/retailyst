@@ -59,7 +59,8 @@ def add_sales(db, store, branches, n_bills=N_BILLS, refunds=20) -> dict[str, Pro
                 "is_refund": refund,
             }
         )
-        products = [items["Tea"], items["Chips"]] if refund else [fillers[i % 10]]
+        # Fillers change every 6 bills, so they are independent of the Tea and Chips patterns.
+        products = [items["Tea"], items["Chips"]] if refund else [fillers[(i // 6) % 10]]
         if not refund and i % 2 == 0:
             products += [items["Tea"], items["Sugar"]]
         if not refund and i % 3 == 0:

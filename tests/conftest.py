@@ -66,9 +66,10 @@ def clean_tables(database) -> Iterator[None]:
     """Every test that touches the database starts and ends with empty tables."""
     email_module.console_outbox.clear()
     yield
+    # One TRUNCATE is one round trip, which matters on a remote database (Neon).
+    tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
     with engine.begin() as conn:
-        for table in reversed(Base.metadata.sorted_tables):
-            conn.execute(table.delete())
+        conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture

@@ -51,7 +51,7 @@ def test_run_finds_the_known_pairs(client, owner):
 
     assert run["status"] == "done"
     assert run["bills_used"] == 700  # the 20 refund bills are not counted
-    texts = rule_texts(client, owner)
+    texts = rule_texts(client, owner, page_size=200)
     assert any("bills with Tea also have Sugar" in t for t in texts)
     assert any("bills with Chips also have Cola" in t for t in texts)
 
