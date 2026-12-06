@@ -23,6 +23,7 @@ import BranchesPage from "./pages/settings/BranchesPage";
 import StoreSettingsPage from "./pages/settings/StoreSettingsPage";
 import UserAccessPage from "./pages/settings/UserAccessPage";
 import UsersPage from "./pages/settings/UsersPage";
+import WebhookPage from "./pages/settings/WebhookPage";
 
 export const routes: RouteObject[] = [
   { path: "/login", element: <LoginPage /> },
@@ -57,6 +58,7 @@ export const routes: RouteObject[] = [
           { path: "branches", element: <BranchesPage /> },
           { path: "users", element: <UsersPage /> },
           { path: "users/:userId/access", element: <UserAccessPage /> },
+          { path: "webhook", element: <WebhookPage /> },
         ],
       },
       {

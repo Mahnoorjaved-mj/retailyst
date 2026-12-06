@@ -37,6 +37,7 @@ function navSections(me: Me): NavSection[] {
         { to: "/settings/store", label: "Store" },
         { to: "/settings/branches", label: "Branches" },
         { to: "/settings/users", label: "Users" },
+        { to: "/settings/webhook", label: "POS webhook" },
       ],
     });
   }

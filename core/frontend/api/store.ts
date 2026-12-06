@@ -12,6 +12,8 @@ import type {
   StoreUser,
   UserAccess,
   UserAccessInput,
+  WebhookKey,
+  WebhookKeyCreated,
 } from "../types";
 
 const BASE = "/api/v1/store";
@@ -22,6 +24,7 @@ export const storeKeys = {
   branches: ["store", "branches"] as const,
   users: ["store", "users"] as const,
   access: (userId: string) => ["store", "users", userId, "access"] as const,
+  webhookKeys: ["store", "webhook-keys"] as const,
 };
 
 export function useMyStore() {
@@ -107,5 +110,30 @@ export function useSaveUserAccess(userId: string) {
       queryClient.setQueryData(storeKeys.access(userId), access);
       return queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
     },
+  });
+}
+
+export function useWebhookKeys() {
+  return useQuery({
+    queryKey: storeKeys.webhookKeys,
+    queryFn: () => api<WebhookKey[]>(`${BASE}/webhook-keys`),
+  });
+}
+
+export function useCreateWebhookKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (label: string) =>
+      api<WebhookKeyCreated>(`${BASE}/webhook-keys`, { method: "POST", json: { label } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: storeKeys.webhookKeys }),
+  });
+}
+
+export function useRevokeWebhookKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api<WebhookKey>(`${BASE}/webhook-keys/${id}/revoke`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: storeKeys.webhookKeys }),
   });
 }

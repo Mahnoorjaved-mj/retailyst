@@ -127,6 +127,23 @@ export interface UserAccess {
 
 export type UserAccessInput = Omit<UserAccess, "user_id" | "role" | "note">;
 
+// ---------- POS webhook ----------
+
+export interface WebhookKey {
+  id: string;
+  key_id: string;
+  label: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+}
+
+export interface WebhookKeyCreated extends WebhookKey {
+  /** Shown only once, right after the key is made. */
+  secret: string;
+  endpoint: string;
+}
+
 // ---------- Data Hub ----------
 
 export type DataKind = "sales" | "products" | "stock";
