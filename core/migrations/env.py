@@ -7,6 +7,7 @@ from pathlib import Path
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+import assortment_app.backend.models  # noqa: F401  (registers Assortment tables)
 import core.backend.datahub.models  # noqa: F401  (registers Data Hub tables)
 import core.backend.models  # noqa: F401  (registers core tables)
 from core.backend.config import settings

@@ -14,3 +14,7 @@ tzdata==2026.6
 pandas==3.1.2
 openpyxl==3.1.5
 RapidFuzz==3.14.7
+# Assortment app (Phase 3)
+mlxtend==0.25.0
+# Background jobs (Phase 3)
+APScheduler==3.11.3

@@ -261,6 +261,24 @@ class StoreAppState(Base):
     last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class ModelRun(Base):
+    """One evaluation or training result of a model, for any app (shown in reports)."""
+
+    __tablename__ = "model_runs"
+    __table_args__ = (Index("ix_model_runs_app_created_at", "app", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    app: Mapped[str] = mapped_column(String(30), comment="assortment, stock, pricing, assistant")
+    model: Mapped[str] = mapped_column(String(60), comment="e.g. fpgrowth, apriori, popular")
+    dataset: Mapped[str] = mapped_column(String(100))
+    store_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("stores.id", ondelete="SET NULL"), comment="NULL for public datasets"
+    )
+    params: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
     __table_args__ = (Index("ix_audit_log_store_id_created_at", "store_id", "created_at"),)
