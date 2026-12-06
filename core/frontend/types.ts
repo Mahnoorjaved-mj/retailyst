@@ -214,6 +214,8 @@ export interface Upload {
   uploaded_by: string | null;
   created_at: string;
   finished_at: string | null;
+  /** Failed and the file is still kept, so it can be processed again. */
+  can_retry: boolean;
 }
 
 export interface Readiness {

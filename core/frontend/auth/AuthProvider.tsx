@@ -36,6 +36,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const logout = useCallback(() => {
+    // Revoke this login on the server too (ADR 0018). Errors are ignored: the tokens are
+    // removed from this browser either way. After an expired session there is no token.
+    const refreshToken = tokens.refresh();
+    if (refreshToken) {
+      api("/api/v1/auth/logout", {
+        method: "POST",
+        json: { refresh_token: refreshToken },
+        auth: false,
+        keepalive: true,
+      }).catch(() => undefined);
+    }
     tokens.clear();
     setHasToken(false);
     queryClient.clear();

@@ -1,4 +1,5 @@
-// Access and refresh tokens are kept in localStorage (see core/docs/decisions.md).
+// Access and refresh tokens are kept in localStorage (ADR 0018). The refresh token works
+// once: every refresh saves the new pair over the old one.
 const ACCESS_KEY = "retailyst.access";
 const REFRESH_KEY = "retailyst.refresh";
 

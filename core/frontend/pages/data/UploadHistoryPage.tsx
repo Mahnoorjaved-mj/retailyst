@@ -13,7 +13,7 @@ import {
   Table,
 } from "@shared/index";
 
-import { useDeleteUpload, useUploads } from "../../api/data";
+import { useDeleteUpload, useRetryUpload, useUploads } from "../../api/data";
 import { useMe } from "../../auth/AuthProvider";
 import { UploadStatusBadge } from "../../components/StatusBadges";
 import type { Upload } from "../../types";
@@ -25,6 +25,7 @@ export default function UploadHistoryPage() {
   const canUpload = me.permissions.can_upload;
   const uploads = useUploads();
   const rejected = useDownloadRejected();
+  const retry = useRetryUpload();
   const [deleting, setDeleting] = useState<Upload | null>(null);
 
   const uploadLink = canUpload ? (
@@ -46,6 +47,11 @@ export default function UploadHistoryPage() {
       {rejected.error && (
         <div className="mb-4">
           <Alert tone="error">{rejected.error}</Alert>
+        </div>
+      )}
+      {retry.isError && (
+        <div className="mb-4">
+          <Alert tone="error">{retry.error.message}</Alert>
         </div>
       )}
 
@@ -108,6 +114,15 @@ export default function UploadHistoryPage() {
                         onClick={() => rejected.download(upload)}
                       >
                         Download rejected rows
+                      </Button>
+                    )}
+                    {canUpload && upload.can_retry && (
+                      <Button
+                        variant="ghost"
+                        loading={retry.isPending && retry.variables === upload.id}
+                        onClick={() => retry.mutate(upload.id)}
+                      >
+                        Retry
                       </Button>
                     )}
                     {canUpload && (

@@ -96,6 +96,21 @@ export function useUploads(kind?: DataKind) {
   return useQuery({
     queryKey: [...dataKeys.uploads, "list", kind ?? "all"],
     queryFn: () => api<Upload[]>(`${BASE}/uploads${queryString({ kind, limit: 100 })}`),
+    // While an upload is still running (for example after Retry), check again every 3 s.
+    refetchInterval: (query) =>
+      query.state.data?.some((upload) => !isFinished(upload)) ? 3000 : false,
+  });
+}
+
+/** Process a failed upload again from its kept file. */
+export function useRetryUpload() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<Upload>(`${BASE}/uploads/${id}/retry`, { method: "POST" }),
+    onSuccess: (upload) => {
+      queryClient.setQueryData(dataKeys.upload(upload.id), upload);
+      return queryClient.invalidateQueries({ queryKey: dataKeys.uploads });
+    },
   });
 }
 

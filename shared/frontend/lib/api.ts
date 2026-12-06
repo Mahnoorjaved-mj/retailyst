@@ -22,7 +22,10 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
 
 let refreshing: Promise<boolean> | null = null;
 
-/** Get a new token pair. Many requests may fail at once, so they share one refresh call. */
+/**
+ * Get a new token pair. Many requests may fail at once, so they share one refresh call.
+ * Each refresh token works once (ADR 0018): the new pair replaces the old one in storage.
+ */
 function refreshTokens(): Promise<boolean> {
   const refreshToken = tokens.refresh();
   if (!refreshToken) return Promise.resolve(false);
@@ -32,9 +35,14 @@ function refreshTokens(): Promise<boolean> {
     body: JSON.stringify({ refresh_token: refreshToken }),
   })
     .then(async (res) => {
-      if (!res.ok) return false;
-      tokens.save((await res.json()) as TokenPair);
-      return true;
+      if (res.ok) {
+        tokens.save((await res.json()) as TokenPair);
+        return true;
+      }
+      // Another tab may have used the same refresh token a moment earlier and saved a new
+      // pair. Then the refusal is expected and the new tokens can be used.
+      const current = tokens.refresh();
+      return current !== null && current !== refreshToken;
     })
     .catch(() => false)
     .finally(() => {

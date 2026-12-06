@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
 
-import { ErrorState, LoadingState, PageHeader } from "@shared/index";
+import { Alert, Button, ErrorState, LoadingState, PageHeader } from "@shared/index";
 
-import { isFinished, useUpload } from "../../api/data";
+import { isFinished, useRetryUpload, useUpload } from "../../api/data";
 import { useMe } from "../../auth/AuthProvider";
 import { UploadProgress } from "./UploadProgress";
 import { UploadReport } from "./UploadReport";
@@ -12,6 +12,8 @@ export default function UploadReportPage() {
   const { uploadId = "" } = useParams();
   const me = useMe();
   const upload = useUpload(uploadId);
+  const retry = useRetryUpload();
+  const canUpload = me.permissions.can_upload;
 
   let body: ReactNode;
   if (upload.isPending) body = <LoadingState />;
@@ -23,10 +25,21 @@ export default function UploadReportPage() {
       <UploadReport
         upload={upload.data}
         actions={
-          me.permissions.can_upload ? (
-            <Link to="/data/upload" className="font-medium text-brand-700 hover:underline">
-              Upload another file
-            </Link>
+          canUpload ? (
+            <>
+              {upload.data.can_retry && (
+                <Button
+                  variant="secondary"
+                  loading={retry.isPending}
+                  onClick={() => retry.mutate(upload.data.id)}
+                >
+                  Retry
+                </Button>
+              )}
+              <Link to="/data/upload" className="font-medium text-brand-700 hover:underline">
+                Upload another file
+              </Link>
+            </>
           ) : null
         }
       />
@@ -38,6 +51,11 @@ export default function UploadReportPage() {
         &larr; Upload history
       </Link>
       <PageHeader title="Upload report" />
+      {retry.isError && (
+        <div className="mb-4">
+          <Alert tone="error">{retry.error.message}</Alert>
+        </div>
+      )}
       {body}
     </>
   );
