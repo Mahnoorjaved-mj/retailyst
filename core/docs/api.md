@@ -2,54 +2,103 @@
 
 Purpose: List the core platform endpoints, who can call them and what they return.
 
-Live docs: http://localhost:8000/docs when the backend is running.
+Live docs: http://localhost:8000/docs when the backend is running. All paths start with `/api/v1`.
 
-## Endpoints (Phase 1)
+## Who can call what
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/health` | None | Returns `{status, app, version, database}`. Returns 503 if the database is down. |
-| POST | `/api/v1/auth/login` | None | Body `{email, password}`. Returns `{access_token, refresh_token, token_type, expires_in, user}`. |
-| POST | `/api/v1/auth/refresh` | Refresh token in body | Body `{refresh_token}`. Returns a new token pair. |
-| GET | `/api/v1/auth/me` | Bearer access token | Returns the current user. 401 without a valid token. |
+| Label | Meaning |
+|-------|---------|
+| Public | No token |
+| User | Any logged-in user (`Authorization: Bearer <access_token>`) |
+| Super | Super Admin only |
+| Store user | A user of an **active** store (Store Admin or staff) |
+| Store admin | Store Admin of an active store |
+| Uploader | Store user with the `can_upload` permission (Store Admins always have it) |
 
-## Details
+The store is always the logged-in user's store. It is never taken from the URL or body.
 
-### Login
+## Health and auth
 
-- Wrong email or wrong password: 401 with `"Incorrect email or password."` (same message for both).
-- Success writes `auth.login` to `audit_log`. Failure writes `auth.login_failed`.
-- `token_type` is `bearer`. `expires_in` is the access token life in seconds.
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | `/health` | Public | `{status, app, version, database}`. 503 if the database is down |
+| POST | `/auth/login` | Public | `{email, password}` → `{access_token, refresh_token, token_type, expires_in, user}`. 401 wrong login (same message for both); 403 store suspended |
+| POST | `/auth/refresh` | Public | `{refresh_token}` → new token pair |
+| GET | `/auth/me` | User | User + `store_name`, `apps` (apps the user can open) and `permissions` |
+| POST | `/auth/accept-invite` | Public | `{token, password}` (8+ characters) → logs the user in. 400 if the link is wrong, used or expired |
+| POST | `/auth/forgot-password` | Public | `{email}` → 202 with the same message for every email |
+| POST | `/auth/reset-password` | Public | `{token, password}` → message. 400 if the link is wrong, used or expired |
 
-### Auth header
+## Super Admin (`/admin`)
 
-Send the access token on every protected request:
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/admin/stores?search=&status=` | List stores (search by name, filter `active` / `suspended`) |
+| POST | `/admin/stores` | Create a store: `name, country, currency, timezone, date_format, tax_mode, week_start` |
+| GET | `/admin/stores/{id}` | Store with `branch_count` and `user_count` |
+| PATCH | `/admin/stores/{id}` | Change any store setting |
+| POST | `/admin/stores/{id}/suspend` | Suspend: users of the store get 403 |
+| POST | `/admin/stores/{id}/reactivate` | Reactivate |
+| GET | `/admin/stores/{id}/users` | Users of the store, with status `active` / `invited` / `inactive` |
+| POST | `/admin/stores/{id}/store-admin` | `{email, full_name}`: create the Store Admin and email an invite. 409 if the email exists |
+| GET | `/admin/stores/{id}/apps` | Apps and their features with `enabled` and `default` |
+| PUT | `/admin/stores/{id}/apps/{app_key}` | `{enabled}` |
+| PUT | `/admin/stores/{id}/features/{feature_key}` | `{enabled}` |
+| GET | `/admin/audit-log?store_id=&date_from=&date_to=&action=&limit=&offset=` | Audit log, newest first |
 
-```
-Authorization: Bearer <access_token>
-```
+## Store Admin (`/store`)
 
-### Tokens
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | `/store` | Store user | Store settings |
+| PATCH | `/store` | Store admin | Change name, country, currency, time zone, date format, tax mode, week start |
+| GET | `/store/branches` | Store user | Branches (staff see only their branches) |
+| POST | `/store/branches` | Store admin | `{code, name}`. The code must match the code in POS files. 409 if used |
+| PATCH | `/store/branches/{id}` | Store admin | Change code or name |
+| GET | `/store/users` | Store admin | Users of the store |
+| POST | `/store/users` | Store admin | `{email, full_name, role}` (`staff` or `store_admin`): create and email an invite |
+| PATCH | `/store/users/{id}` | Store admin | Change name, role or active. You cannot remove your own admin rights |
+| POST | `/store/users/{id}/deactivate` | Store admin | Deactivate (the user cannot log in) |
+| POST | `/store/users/{id}/resend-invite` | Store admin | New invite link (old one stops working) |
+| GET | `/store/users/{id}/access` | Store admin | `{apps, branch_ids, can_upload, can_use_whatsapp, can_approve, note}` |
+| PUT | `/store/users/{id}/access` | Store admin | Replace the user's apps, branches and permissions |
 
-| Token | Life | Used for |
-|-------|------|----------|
-| Access | 15 minutes (`JWT_ACCESS_MINUTES`) | Calling protected endpoints |
-| Refresh | 7 days (`JWT_REFRESH_DAYS`) | Getting a new token pair |
+## Data Hub (`/data`)
 
-Refresh is stateless. There is no revocation list yet.
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| POST | `/data/uploads/preview` | Uploader | Multipart `kind`, `file`. Header, 20 sample rows, fields, guessed and saved mapping, problems |
+| GET | `/data/mappings/{kind}` | Store user | Saved mapping. 404 if none |
+| PUT | `/data/mappings/{kind}` | Uploader | `{mapping: {field: column}}`. 422 if a required field is missing |
+| POST | `/data/uploads` | Uploader | Multipart `kind`, `file`, optional `mapping` (JSON). 202; processed in the background |
+| GET | `/data/uploads?kind=&limit=` | Store user | Upload history |
+| GET | `/data/uploads/{id}` | Store user | Status and counts: `rows_total, rows_ok, rows_bad, rows_skipped, message` |
+| GET | `/data/uploads/{id}/errors.csv` | Store user | Rejected rows: row, column, reason and the original values |
+| DELETE | `/data/uploads/{id}` | Uploader | Remove every row from this upload. 409 while processing |
+| GET | `/data/readiness` | Store user | Per app: `enabled, ready, missing` |
+| GET | `/data/limits` | User | `{max_file_mb, max_rows}` |
+| GET | `/data/templates/{kind}.csv` | User | Example file for `sales`, `products` or `stock` |
+| GET | `/data/product-matches?status=new` | Store user | Suggested pairs with score (`new`, `merged`, `rejected`) |
+| POST | `/data/product-matches/{id}/merge` | Uploader | `{keep: "a" \| "b"}`. Moves sales, stock and costs to the kept product |
+| POST | `/data/product-matches/{id}/reject` | Uploader | Not the same product. Not suggested again |
 
-## App ping endpoints
+Rules, checks and limits: [README.md](README.md#data-hub-rules).
 
-Each app has a ping route that needs login. These are documented in each app's `api.md`.
+## App routes
 
-| Method | Path | Auth |
-|--------|------|------|
-| GET | `/api/v1/assortment/ping` | Bearer access token |
-| GET | `/api/v1/stock/ping` | Bearer access token |
-| GET | `/api/v1/pricing/ping` | Bearer access token |
-| GET | `/api/v1/assistant/ping` | Bearer access token |
+Each app has `GET /{app}/ping`. It uses the access check (store active → app on → user has the app). Details in each app's `api.md`.
+
+## Errors
+
+| Code | When |
+|------|------|
+| 400 | Bad file or invalid link |
+| 401 | Missing or expired token, wrong login |
+| 403 | Not allowed (role, permission, store suspended, app or feature off, no access) |
+| 404 | Not found **or belongs to another store** |
+| 409 | Duplicate (email, branch code) or wrong state |
+| 422 | Invalid input |
 
 ## Planned endpoints
 
-- Stores, branches, users, app switches, user access, Data Hub uploads: To be decided in Phase 2.
-- POS sales webhook: To be decided in Phase 3.
+- POS sales webhook with HMAC: Phase 3.

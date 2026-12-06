@@ -18,12 +18,19 @@ Purpose: Define when the core platform is done and how we check it.
 
 ## Phase 2 – Done when
 
-To be decided in Phase 2. Draft list:
-
-- [ ] Super admin can create stores and turn apps on or off.
-- [ ] Store admin can manage branches and users.
-- [ ] A user from store A can never see data from store B (tested).
-- [ ] Data Hub accepts CSV and Excel, maps columns, checks data and shows an upload report.
+- [x] Super Admin can create, edit, suspend and reactivate stores.
+- [x] Super Admin can switch apps and features per store and invite the first Store Admin.
+- [x] Audit log can be filtered by store and date.
+- [x] Store Admin can edit store settings, add and edit branches, invite and deactivate users.
+- [x] Store Admin can give a user apps, branches and the three permissions.
+- [x] Access checks run in the fixed order and each step returns 403 when it should (tested).
+- [x] A user from store A can never read or change store B's branches, users, uploads or data (tested).
+- [x] Invite, accept invite, forgot password and reset password work; links work only once.
+- [x] Data Hub accepts CSV and Excel, guesses and saves the column mapping, runs every check and shows a report with downloadable rejected rows.
+- [x] Duplicate bills are skipped; deleting an upload removes only its rows.
+- [x] Product matching suggests pairs and never merges by itself.
+- [x] Readiness shows what each app still needs.
+- [x] Demo data (about 118,000 sales rows) loads with the expected counts.
 
 ## Phase 3 – Done when
 
@@ -38,6 +45,8 @@ To be decided in Phase 3. Draft list:
 |--------|--------|--------------|
 | Auth tests passing | 100% | pytest in CI |
 | Login response time (warm database) | Under 1 second | Manual check with API docs page |
-| Cross-store data leaks | 0 | Tests with two stores (from Phase 2) |
-| Product name matching accuracy | To be decided in Phase 2 | Labelled sample of uploaded names |
+| Cross-store data leaks | 0 | Tests with two stores (`tests/core/test_store.py`, `test_datahub_api.py`) |
+| Product name matching on demo data | 10 of 10 planted variants found, 0 false pairs | `tools/make_demo_data.py` + upload |
+| Bad rows caught on demo data | 12 of 12 (10 bad rows + 2 duplicate lines) | Demo sales upload report |
+| Sales upload time (118,000 rows, local database) | Under 60 seconds | Demo upload |
 | Duplicate bills saved by webhook | 0 | Test that sends the same bill twice (Phase 3) |

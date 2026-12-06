@@ -9,13 +9,16 @@ An ADR records one important technical choice: what we chose and why. We do not 
 | No. | Title | Status |
 |-----|-------|--------|
 | [0001](0001-modular-monolith.md) | Modular monolith | Accepted |
-| [0002](0002-folders-by-app.md) | Folders by app | Accepted |
+| [0002](0002-folders-by-app.md) | Folders by app (apps at the repo root) | Accepted, changed |
 | [0003](0003-neon-postgres.md) | Neon PostgreSQL | Accepted |
 | [0004](0004-free-tools-only.md) | Free tools only | Accepted |
 | [0005](0005-no-docker-no-redis-at-start.md) | No Docker and no Redis at the start | Accepted |
 | [0006](0006-gemini-and-groq-free-llms.md) | Gemini and Groq free LLMs | Accepted |
 | [0007](0007-deploy-at-the-end.md) | Deploy at the end | Accepted |
 | [0008](0008-core-folder-name.md) | Core folder name | Accepted |
+| [0009](0009-upload-limits.md) | Upload limits | Accepted |
+| [0010](0010-feature-registry-and-access-order.md) | Feature registry and access order | Accepted |
+| [0011](0011-no-automatic-product-merge.md) | No automatic product merge | Accepted |
 
 App-level choices (for one app only) go in that app's `docs/decisions.md`, not here.
 
