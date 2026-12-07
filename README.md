@@ -399,6 +399,7 @@ Readable PDFs built from the Markdown docs (`python tools/build_docs_pdf.py`, up
 
 | PDF | Contents |
 |-----|----------|
+| [Retailyst-FYP1-Report.pdf](docs/pdf/Retailyst-FYP1-Report.pdf) | FYP-1 report material: summary, implementation, results, testing, screenshots, demo script, FYP-2 plan |
 | [Retailyst-Project.pdf](docs/pdf/Retailyst-Project.pdf) | README, overview, architecture, setup, conventions, database, algorithms, roadmap, progress, integrations, changelog, decision records |
 | [Retailyst-Core-Platform.pdf](docs/pdf/Retailyst-Core-Platform.pdf) | Core platform docs and POS webhook guide |
 | [Retailyst-Assortment.pdf](docs/pdf/Retailyst-Assortment.pdf) | Assortment app |
