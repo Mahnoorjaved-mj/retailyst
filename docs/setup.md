@@ -16,7 +16,7 @@ You need two Neon connection strings: one for development and one for tests.
 
 1. Sign up at neon.tech and create the project `retailyst`.
 2. Copy the main connection string. This is `DATABASE_URL`.
-3. Create a second branch called `test`. Copy its connection string. This is `TEST_DATABASE_URL`.
+3. Create a second database called `retailyst_test` (or a branch called `test`). Copy its connection string. This is `TEST_DATABASE_URL`.
 
 Tests delete all data in the test database. Never use the main branch for `TEST_DATABASE_URL`.
 
