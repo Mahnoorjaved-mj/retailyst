@@ -2,7 +2,7 @@
 
 Dataset (first one found):
   1. Instacart Market Basket Analysis  ml/data/instacart/order_products__prior.csv
-  2. UCI Online Retail II              ml/data/online_retail/online_retail_II.csv (or .xlsx)
+  2. UCI Online Retail II              ml/data/online_retail_ii/online_retail_II.xlsx (or a .csv)
   3. Retailyst demo data               ml/data/demo/sales.csv (python tools/make_demo_data.py)
 
 Method:
@@ -56,8 +56,17 @@ def load_instacart(max_bills: int) -> tuple[str, list[frozenset[str]]]:
     ]
 
 
+def online_retail_folder() -> Path | None:
+    """ml/data/online_retail_ii/ (the old name ml/data/online_retail/ still works)."""
+    for name in ("online_retail_ii", "online_retail"):
+        folder = DATA / name
+        if folder.exists() and (any(folder.glob("*.csv")) or any(folder.glob("*.xlsx"))):
+            return folder
+    return None
+
+
 def load_online_retail(max_bills: int) -> tuple[str, list[frozenset[str]]]:
-    folder = DATA / "online_retail"
+    folder = online_retail_folder()
     path = next(iter(sorted(folder.glob("*.csv"))), None)
     if path:
         with open(path, encoding="utf-8-sig", errors="replace", newline="") as f:
@@ -65,8 +74,11 @@ def load_online_retail(max_bills: int) -> tuple[str, list[frozenset[str]]]:
     else:
         import pandas as pd
 
-        frame = pd.read_excel(next(iter(sorted(folder.glob("*.xlsx")))), dtype=str)
-        rows = frame.to_dict("records")
+        # The UCI file has two sheets (2009-2010 and 2010-2011): read both.
+        sheets = pd.read_excel(
+            next(iter(sorted(folder.glob("*.xlsx")))), sheet_name=None, dtype=str
+        )
+        rows = pd.concat(sheets.values(), ignore_index=True).to_dict("records")
     baskets: dict[str, set[str]] = defaultdict(set)
     for row in rows:
         invoice = str(row.get("Invoice") or row.get("InvoiceNo") or "")
@@ -100,14 +112,24 @@ def load_demo(max_bills: int) -> tuple[str, list[frozenset[str]]]:
     ]
 
 
-def load_dataset(max_bills: int) -> tuple[str, list[frozenset[str]]]:
-    if (DATA / "instacart" / "order_products__prior.csv").exists():
-        return load_instacart(max_bills)
-    folder = DATA / "online_retail"
-    if folder.exists() and (any(folder.glob("*.csv")) or any(folder.glob("*.xlsx"))):
-        return load_online_retail(max_bills)
-    if (DATA / "demo" / "sales.csv").exists():
-        return load_demo(max_bills)
+def load_dataset(max_bills: int, dataset: str = "auto") -> tuple[str, list[frozenset[str]]]:
+    found = {
+        "instacart": (DATA / "instacart" / "order_products__prior.csv").exists(),
+        "online_retail_ii": online_retail_folder() is not None,
+        "demo": (DATA / "demo" / "sales.csv").exists(),
+    }
+    loaders = {
+        "instacart": load_instacart,
+        "online_retail_ii": load_online_retail,
+        "demo": load_demo,
+    }
+    if dataset != "auto":
+        if not found[dataset]:
+            sys.exit(f"{dataset} not found. Check with: python ml/eval/check_datasets.py")
+        return loaders[dataset](max_bills)
+    for name in ("instacart", "online_retail_ii", "demo"):
+        if found[name]:
+            return loaders[name](max_bills)
     sys.exit("No dataset found. Run: python tools/make_demo_data.py (see ml/README.md).")
 
 
@@ -256,6 +278,9 @@ def write_results(info: dict, table: list[tuple], timing: dict, saved: bool) -> 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate Assortment recommendations.")
+    parser.add_argument(
+        "--dataset", choices=["auto", "instacart", "online_retail_ii", "demo"], default="auto"
+    )
     parser.add_argument("--min-support", type=float, default=0.005)
     parser.add_argument("--min-confidence", type=float, default=0.05)
     parser.add_argument("--min-lift", type=float, default=1.0)
@@ -264,7 +289,7 @@ def main() -> int:
     parser.add_argument("--no-db", action="store_true")
     args = parser.parse_args()
 
-    name, baskets = load_dataset(args.max_bills)
+    name, baskets = load_dataset(args.max_bills, args.dataset)
     random.seed(SEED)
     random.shuffle(baskets)
     split = int(len(baskets) * 0.8)
