@@ -72,7 +72,8 @@ Method details: [docs/algorithms.md](docs/algorithms.md).
 - Audit log of important actions
 - Data Hub: upload CSV/Excel, map columns, run data checks, match product names, get an upload report
 - Readiness check: shows if the store has enough data for each app
-- POS webhook for live sales (later, Phase 3)
+- POS webhook for live sales (signed with HMAC)
+- Home page with key numbers and today's top actions from all apps
 
 ### Assortment
 
@@ -416,9 +417,9 @@ Readable PDFs built from the Markdown docs (`python tools/build_docs_pdf.py`, up
 | 1 – Setup | 6–13 Dec 2026 | Repo structure, docs, FastAPI skeleton, core tables, login, CI, React login and layout | Done |
 | 2 – Platform + Data Hub | 14–27 Dec 2026 | Stores, branches, users, app and feature switches, user access, CSV/Excel upload with checks and name matching | Done |
 | 3 – Assortment + webhook | 28 Dec 2026 – 10 Jan 2027 | Assortment app (FP-Growth), POS webhook with HMAC, POS simulator, scheduled reruns | Done |
-| 4 – Stock | 11–24 Jan 2027 | Demand forecast, reorder list, stock-out alerts, dead stock | Planned |
-| 5 – Pricing + AI Assistant basic | 25–31 Jan 2027 | Margin view, cost alerts, price sensitivity, basic assistant with tool calling | Planned |
-| FYP-1 report and evaluation | 1–12 Feb 2027 | Report, metrics for each app, demo | Planned |
+| 4 – Stock | 11–24 Jan 2027 | Demand forecast, reorder list, stock-out alerts, dead stock | Done |
+| 5 – Pricing + AI Assistant basic | 25–31 Jan 2027 | Margin view, cost alerts, price sensitivity, basic assistant with tool calling | Done |
+| FYP-1 report and evaluation | 1–12 Feb 2027 | Report, metrics for each app, demo | In progress |
 
 ### FYP-2 (Feb–Jul 2027)
 
@@ -435,7 +436,15 @@ Details: [docs/roadmap.md](docs/roadmap.md).
 
 ## Screenshots
 
-Added after Phase 3.
+Demo store "Al-Noor Mart" with 6 months of demo data. All screens: [docs/fyp1/screenshots.md](docs/fyp1/screenshots.md) (made with `python tools/screenshots.py`).
+
+| Home | Stock: reorder list |
+|------|---------------------|
+| ![Home page with key numbers and top actions](docs/screenshots/01-home.png) | ![Stock reorder list with reasons](docs/screenshots/09-stock-reorder.png) |
+| **Stock: forecast** | **Pricing: price suggestions** |
+| ![Stock forecast with low-high band](docs/screenshots/10-stock-forecast.png) | ![Pricing suggestions inside the owner's rules](docs/screenshots/14-pricing-suggestions.png) |
+| **Assortment: bought together** | **AI Assistant** |
+| ![Assortment bought together](docs/screenshots/06-assortment-bought-together.png) | ![AI Assistant chat](docs/screenshots/15-assistant.png) |
 
 ## How we work
 

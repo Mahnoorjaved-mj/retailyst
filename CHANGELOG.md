@@ -4,6 +4,34 @@ Purpose: Record what was added or changed in each phase of Retailyst.
 
 Add a new entry at the top at the end of each phase.
 
+## Phase 6 – FYP-1 readiness (in progress, 7 Dec 2026)
+
+### Added
+
+- Refresh tokens stored as SHA-256 in `refresh_tokens`, rotated on every use, reuse detection, real logout; login rate limit in `login_attempts` (5 per email, 30 per IP in 15 minutes); upload files kept in `upload_files` for **Retry** after a restart; stuck uploads and webhook events marked failed at startup (ADR 0018, migration 0011).
+- Route access test: every API route needs a login unless it is on the public list.
+- FYP-1 demo script and report material in `docs/fyp1/`.
+
+### Fixed
+
+- `setup_demo.py` resets the demo store with a database cascade delete.
+- Branch comparison rows are sorted by branch code.
+
+## Phase 5 – Pricing, AI Assistant and home page (finished early on 7 Dec 2026)
+
+### Added
+
+- Pricing: margins, cost change alerts, price sensitivity (log-log OLS), price suggestions inside the owner's rules, accept / reject / CSV export, 6 screens, hourly job, AI Assistant tools, evaluation (ADR 0017, migration 0009).
+- AI Assistant (web): Gemini with Groq fallback, 13 read-only tools filtered by access, 5 tool calls per question, monthly limit, chat page, 25-question evaluation set (ADR 0019, migration 0010).
+- Home page: key sales numbers and today's top actions from Stock, Pricing and Assortment.
+- `core/backend/sales_tools.py` (sales summary and top products for the AI Assistant).
+
+## Phase 4 – Stock (finished early on 7 Dec 2026)
+
+### Added
+
+- Stock: daily series, seasonal naive, ETS and LightGBM with backtest and best model per item, reorder list with reasons, order settings, stock-out and dead stock alerts, fast and slow items, 7 screens with forecast band and export, nightly job, AI Assistant tools, evaluation (ADR 0016, migration 0008).
+
 ## Phase 3 – POS webhook and Assortment (finished early on 7 Dec 2026)
 
 ### Added

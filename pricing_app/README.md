@@ -23,4 +23,4 @@ Pricing shows margins, warns about cost changes and measures price sensitivity w
 
 ## Status
 
-Placeholder page and `/ping` route only. Built in Phase 5.
+Built in Phase 5: margins, cost change alerts, price sensitivity, price suggestions inside the owner's rules, accept / reject / export, 6 screens and AI Assistant tools. Results: [docs/results.md](docs/results.md).

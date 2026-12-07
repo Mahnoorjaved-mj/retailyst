@@ -23,4 +23,4 @@ Assortment finds products that customers buy together in the same bill. It turns
 
 ## Status
 
-Placeholder page and `/ping` route only. Built in Phase 3.
+Built in Phase 3: FP-Growth rules with modes, recommendations, bundles, shelf suggestions, branch comparison, seasonal view, 7 screens, export and AI Assistant tools. Results: [docs/results.md](docs/results.md).

@@ -4,11 +4,51 @@ Purpose: what is done, what is next, and open questions. Update it at the end of
 
 ## Current phase
 
-**Phase 3 – POS webhook and Assortment (28 Dec 2026 – 10 Jan 2027)**: done on 7 Dec 2026 (early).
+**Phase 6 – FYP-1 readiness**: in progress (security fixes, demo script and report material done; screenshots and the final clean run left).
 
-Phase 2 – Platform core and Data Hub: done on 6 Dec 2026. Phase 1 – Setup: done on 6 Dec 2026.
+Phase 5 – Pricing, AI Assistant and home page: done on 7 Dec 2026 (early). Phase 4 – Stock: done on 7 Dec 2026 (early). Phase 3 – POS webhook and Assortment: done on 7 Dec 2026. Phases 1 and 2: done on 6 Dec 2026.
 
 **Rule: at the end of every phase, run `python tools/build_docs_pdf.py` and commit the updated PDFs.**
+
+## Phase 6 checklist
+
+- [x] 6.1 Demo script: [docs/fyp1/demo-script.md](docs/fyp1/demo-script.md)
+- [x] 6.2 Demo store resets cleanly (`setup_demo.py` deletes the old store with a database cascade)
+- [x] 6.3 Security: refresh token rotation and reuse detection, real logout, login rate limit, upload **Retry** after a restart, route access test (ADR 0018)
+- [x] 6.5 Report material: [docs/fyp1/](docs/fyp1/) (summary, implementation, results, testing, FYP-2 plan)
+- [ ] 6.4 Screenshots
+- [ ] 6.6 Final clean run of `setup_demo.py` and the full test suite on Neon
+
+## Phase 5 checklist
+
+- [x] Pricing: margins, cost alerts, price sensitivity (log-log OLS), suggestions inside the owner's rules, accept / reject / export, 6 screens, hourly job, tools, evaluation (ADR 0017)
+- [x] AI Assistant (web): Gemini + Groq fallback, 13 read-only tools filtered by access, 5-call cap, monthly limit, chat page, 25-question evaluation set (ADR 0019)
+- [ ] AI Assistant evaluation with a real provider: **not run, no API key**
+- [x] Home page: key numbers and today's top actions from Stock, Pricing and Assortment
+
+Report: [docs/reports/phase-5.md](docs/reports/phase-5.md).
+
+## Phase 4 checklist
+
+- [x] Daily series per product and branch (refunds subtract)
+- [x] Seasonal naive, ETS and LightGBM; backtest and best model per item; confidence (ADR 0016)
+- [x] Reorder list with reasons, order settings (store, category, product), stock-out soon and dead stock alerts, fast and slow items
+- [x] 7 screens with forecast band and export; nightly job; "Run forecast now"; storage cap
+- [x] Tools for the AI Assistant; evaluation in `model_runs` and `stock_app/docs/results.md`
+
+Report: [docs/reports/phase-4.md](docs/reports/phase-4.md).
+
+## Phase 4 and 5 demo results (7 Dec 2026, Neon)
+
+`setup_demo.py` from an empty Al-Noor Mart:
+
+| Step | Result |
+|------|--------|
+| Uploads | products 300; sales 167,174 rows → 167,162 loaded, 12 rejected (94 s); stock 900 rows |
+| Assortment | 49,019 bills, 47 rules (16 s) |
+| Stock | 900 product-branch series, WAPE 51.3%; 21 items to reorder, 20 running out soon, 54 dead stock. 140 s when the PC is free (the first run took 45 minutes while the full test suite ran at the same time) |
+| Pricing | 273 products, 201 suggestions (9 s) |
+| Evaluations | Stock: LightGBM WAPE 19.1% lower than seasonal naive (target 10%). Pricing: 0 rule violations in 10,323 suggestions; change error 5.09 points vs 15.30 for "no change". AI Assistant: not run (no key) |
 
 ## Phase 3 checklist
 
@@ -138,6 +178,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 | Date | Note |
 |---|---|
+| 2026-12-07 | Phases 4 and 5 finished early: Stock (forecasts, reorder list, alerts), Pricing (margins, cost alerts, suggestions), AI Assistant (web, tool calling), home page. Phase 6 security fixes (ADR 0018), demo script and `docs/fyp1/`. Neon main database at migration 0011. |
 | 2026-12-07 | Phase 3 finished: POS webhook (queue, rotate, retry, status page, simulator, guide), stale flags and scheduler, Assortment app with 7 screens, evaluation (+34% HitRate@5 over the baseline). Neon set up: databases `retailyst` and `retailyst_test` (empty default `neondb` removed). |
 | 2026-12-06 | Clean root done (ADR 0012) and app folders renamed to `*_app`. 113 backend tests, 8 frontend tests, lint and build pass; backend and frontend started and checked. |
 | 2026-12-06 | Phase 2 finished: platform core (stores, branches, users, access, invites) and Data Hub. 113 backend tests and 8 frontend tests pass; CI green. Demo data numbers above. |
@@ -147,7 +188,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 ## Next
 
-**Phase 4 – Stock (11–24 Jan 2027)**, then Phase 5 (Pricing, AI Assistant, home page) and Phase 6 (FYP-1 readiness).
+Phase 6: screenshots, the final clean demo run and the full test suite on Neon. Then FYP-1 is ready.
 
 ## Open questions
 
@@ -166,3 +207,6 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 | 11 | Webhook signature signs `timestamp.body` (not only the body) and secrets are derived, not stored. Both are stronger than the first plan (ADR 0013). Confirm with the team. | 2026-12-07 | Team |
 | 12 | Neon project is in us-east-2: every query from Pakistan is slow (full test suite takes a long time, simulator minute took ~6 minutes). Move to a closer region (e.g. Singapore) before the demo? | 2026-12-07 | Mahnoor |
 | 13 | The scheduler runs inside the API: use one worker (ADR 0014). | 2026-12-07 | Team |
+| 14 | AI Assistant needs a free `GEMINI_API_KEY` or `GROQ_API_KEY` in `.env` before the demo and the evaluation (`python ml/eval/assistant_eval.py`). Check the two default model names on the providers' pages. | 2026-12-07 | Mahnoor |
+| 15 | One 18% GST rate for all products in Pricing. Do real stores need rates per category? | 2026-12-07 | Team |
+| 16 | Stock and Pricing results come from synthetic demo data (optimistic). Download M5 and dunnhumby for FYP-2 (`ml/README.md`). | 2026-12-07 | Team |

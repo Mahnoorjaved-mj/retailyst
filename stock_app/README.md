@@ -23,4 +23,4 @@ Stock forecasts how much of each product each branch will sell. It uses the fore
 
 ## Status
 
-Placeholder page and `/ping` route only. Built in Phase 4.
+Built in Phase 4: forecasts with seasonal naive, ETS and LightGBM (best model per item), reorder list with reasons, order settings, stock-out and dead stock alerts, fast and slow items, 7 screens, export and AI Assistant tools. Results: [docs/results.md](docs/results.md).
