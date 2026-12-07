@@ -4,6 +4,14 @@ Purpose: Record what was added or changed in each phase of Retailyst.
 
 Add a new entry at the top at the end of each phase.
 
+## FYP-1 setup guide (7 Dec 2026)
+
+### Added
+
+- `INTEGRATIONS.md` is now the one FYP-1 setup guide: a numbered checklist, every service with the same structure (steps, `.env` values, check command, common problems, free limits) and a Datasets section with links, licences and folders.
+- `tools/check_llm.py` (one message and a tool call to Gemini and Groq) and `ml/eval/check_datasets.py` (which datasets are on the PC).
+- `assortment_eval.py --dataset instacart|online_retail_ii|demo`; Online Retail II now lives in `ml/data/online_retail_ii/` and both Excel sheets are read.
+
 ## Phase 6 – FYP-1 readiness (finished early on 7 Dec 2026)
 
 ### Added

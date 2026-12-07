@@ -302,6 +302,121 @@ Restart the backend. Log in as Store Admin, open **Settings → Users → Invite
 
 Gmail: a daily sending limit (about 500 emails a day for a normal account). Mailtrap: a monthly number of test emails on the free plan (see the Mailtrap pricing page).
 
+## Datasets
+
+**What they are for:** evaluating the models on real public data (FYP-1 report). Without them every evaluation uses the Retailyst demo data (synthetic, so the results are optimistic).
+
+**Needed for FYP-1:** yes, for the evaluation chapter. **Status:** not downloaded yet.
+
+| Dataset | Used by | Size | Download | Put files in |
+|---------|---------|------|----------|--------------|
+| Instacart Market Basket Analysis (about 3 million orders) | Assortment | about 200 MB zip, 700 MB unzipped | https://www.kaggle.com/competitions/instacart-market-basket-analysis/data (see the note below) | `ml/data/instacart/` |
+| M5 Forecasting – Accuracy (Walmart, 3,049 products in 10 stores, 1,941 days) | Stock | about 450 MB unzipped | https://www.kaggle.com/competitions/m5-forecasting-accuracy/data | `ml/data/m5/` |
+| UCI Online Retail II (about 1 million bill lines, 2009–2011) | Assortment (second test) | about 45 MB | https://archive.ics.uci.edu/dataset/502/online+retail+ii | `ml/data/online_retail_ii/` |
+| dunnhumby – The Complete Journey (2,500 households, 2 years, prices and promotions) | Pricing | zip, size shown on the download page | https://www.dunnhumby.com/source-files/ | `ml/data/dunnhumby/` |
+
+**Never commit dataset files.** `ml/data/` is git-ignored (only its README is in Git).
+
+### Kaggle account (Instacart and M5)
+
+1. Open https://www.kaggle.com and click **Register** (free; Google sign-in works). Verify your phone number if Kaggle asks (needed for competition downloads).
+2. Open the competition page, then **accept the competition rules**: click **Late Submission** (or **Join Competition**) and **I Understand and Accept**. Without this the download is blocked (error 403).
+3. Open the **Data** tab and click **Download All** at the bottom.
+
+**Instacart link note (checked 7 Dec 2026):** the official competition page returned "page not found" (404). The same files are on Kaggle Datasets as a community copy: https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis (207 MB, uploaded 2017). Use it if the competition page is still missing. Instacart released the data for non-commercial research; use it only for this project.
+
+Optional, the Kaggle command line:
+
+```powershell
+pip install kaggle
+# Kaggle → your picture → Settings → API → Create New Token. It downloads kaggle.json.
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.kaggle"
+Move-Item "$env:USERPROFILE\Downloads\kaggle.json" "$env:USERPROFILE\.kaggle\"
+kaggle competitions download -c m5-forecasting-accuracy -p ml/data/m5
+kaggle competitions download -c instacart-market-basket-analysis -p ml/data/instacart
+# If the Instacart competition is still missing, use the community copy:
+kaggle datasets download -d psparks/instacart-market-basket-analysis -p ml/data/instacart
+```
+
+`kaggle.json` is a secret: never put it in the repo.
+
+### Instacart Market Basket Analysis
+
+- **What it is:** 3 million+ grocery orders from 200,000+ Instacart users, about 50,000 products.
+- **Licence / terms:** released by Instacart for non-commercial research; Kaggle's rules apply to the download.
+- **Files to download:** the whole zip. The evaluation needs `order_products__prior.csv` and `products.csv`.
+- **Steps:** download, then unzip into `ml/data/instacart/`. Some copies have one zip per file inside: unzip those too.
+
+```powershell
+Expand-Archive "$env:USERPROFILE\Downloads\instacart-market-basket-analysis.zip" ml\data\instacart -Force
+Get-ChildItem ml\data\instacart\*.zip | ForEach-Object { Expand-Archive $_.FullName ml\data\instacart -Force }
+```
+
+### M5 Forecasting – Accuracy
+
+- **What it is:** daily unit sales of 3,049 Walmart products in 10 stores (3 US states) over 1,941 days, with prices and a calendar.
+- **Licence / terms:** Kaggle competition rules (accept them first; research use).
+- **Files to download:** `sales_train_evaluation.csv` (or `sales_train_validation.csv`), `calendar.csv`, `sell_prices.csv`. `sample_submission.csv` is not needed.
+
+```powershell
+Expand-Archive "$env:USERPROFILE\Downloads\m5-forecasting-accuracy.zip" ml\data\m5 -Force
+```
+
+### UCI Online Retail II
+
+- **What it is:** all bill lines of a UK online gift shop, Dec 2009 – Dec 2011 (about 1 million lines, two Excel sheets).
+- **Licence:** CC BY 4.0 (cite the UCI page in the report).
+- **Steps:** open https://archive.ics.uci.edu/dataset/502/online+retail+ii and click **Download** (no account needed). Unzip and keep `online_retail_II.xlsx`. Both sheets (2009–2010 and 2010–2011) are read.
+
+```powershell
+Expand-Archive "$env:USERPROFILE\Downloads\online+retail+ii.zip" ml\data\online_retail_ii -Force
+```
+
+The old folder name `ml/data/online_retail/` still works.
+
+### dunnhumby – The Complete Journey
+
+- **What it is:** two years of shopping by 2,500 households at one retailer, with prices, discounts and promotions.
+- **Licence / terms:** free; dunnhumby's terms are shown on the download form (research and teaching use).
+- **Steps:** open https://www.dunnhumby.com/source-files/, find **The Complete Journey**, fill the short form (name, email, organisation: MAJU) and download the zip. Unzip and keep at least `transaction_data.csv` and `product.csv`.
+
+```powershell
+# Use the name of the zip you downloaded:
+Expand-Archive "$env:USERPROFILE\Downloads\<the Complete Journey zip>.zip" ml\data\dunnhumby -Force
+```
+
+If the files land in a sub-folder, move the CSV files up into `ml\data\dunnhumby\`.
+
+### Expected folders after the download
+
+```text
+ml/data/
+  demo/                 sales.csv, products.csv, stock.csv, cost_changes.csv, summary.json  (python tools/make_demo_data.py)
+  instacart/            order_products__prior.csv, order_products__train.csv, orders.csv,
+                        products.csv, aisles.csv, departments.csv
+  m5/                   sales_train_evaluation.csv, sales_train_validation.csv, calendar.csv,
+                        sell_prices.csv
+  online_retail_ii/     online_retail_II.xlsx
+  dunnhumby/            transaction_data.csv, product.csv (+ other files, not needed)
+```
+
+### How to check it works
+
+```powershell
+python ml/eval/check_datasets.py
+```
+
+Expected when everything is in place: `[FOUND  ]` for each dataset with its file sizes and the command to run, and at the end `4 of 4 public datasets found.` Missing files are listed by name.
+
+### Common problems and fixes
+
+| Problem | Fix |
+|---------|-----|
+| Kaggle download gives 403 | Accept the competition rules first (Late Submission / Join) and verify your phone |
+| `kaggle` says 401 | `kaggle.json` is not in `%USERPROFILE%\.kaggle\`, or the token was replaced: make a new one |
+| `check_datasets.py` says missing but the files are there | They are in a sub-folder: move the files into the folder shown |
+| Evaluation runs out of memory | Use the smaller options below (`--max-bills`, `--max-products`, one M5 store and category) |
+
 ## Demo store
 
 **What it is for:** the store "Al-Noor Mart" (3 branches, 300 products, 6 months of sales) used for the demo, the screenshots and the AI Assistant evaluation.

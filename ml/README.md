@@ -14,25 +14,28 @@ Rules:
 
 ## Getting the datasets
 
-- `ml/data/` is git-ignored. Every team member creates or downloads the data on their own PC.
-- Demo data (Phase 2): run `python tools/make_demo_data.py` from the repo root. It writes CSV files to `ml/data/demo/`.
-- Public datasets for model training: to be decided in Phase 3. Each one will be listed in [data/README.md](data/README.md) with its source and licence.
+Full download guide (links, Kaggle account, licences, exact files): [INTEGRATIONS.md – Datasets](../INTEGRATIONS.md#datasets). `ml/data/` is git-ignored: never commit dataset files.
 
-## Public datasets for the Assortment evaluation
+| Dataset | Used by | Download | Put files in |
+|---|---|---|---|
+| Instacart Market Basket Analysis | Assortment | https://www.kaggle.com/competitions/instacart-market-basket-analysis/data (on 7 Dec 2026 this page was missing; community copy: https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) | `ml/data/instacart/` |
+| M5 Forecasting – Accuracy | Stock | https://www.kaggle.com/competitions/m5-forecasting-accuracy/data | `ml/data/m5/` |
+| UCI Online Retail II | Assortment (second test) | https://archive.ics.uci.edu/dataset/502/online+retail+ii | `ml/data/online_retail_ii/` |
+| dunnhumby – The Complete Journey | Pricing | https://www.dunnhumby.com/source-files/ | `ml/data/dunnhumby/` |
+| Retailyst demo data | All apps (fallback) | `python tools/make_demo_data.py` | `ml/data/demo/` |
 
-`ml/eval/assortment_eval.py` uses the first dataset it finds: Instacart, then Online Retail II, then the demo data.
+Check what is on your PC:
 
-### Instacart Market Basket Analysis (about 700 MB unpacked)
+```powershell
+python ml/eval/check_datasets.py
+```
 
-1. Sign in at kaggle.com (free) and open the dataset "Instacart Market Basket Analysis".
-2. Download and unzip. Put the CSV files in `ml/data/instacart/` (at least `order_products__prior.csv` and `products.csv`).
-3. Run `python ml/eval/assortment_eval.py --max-bills 200000 --min-support 0.001`. On a PC with little memory, use a smaller `--max-bills`.
+## Assortment evaluation
 
-### UCI Online Retail II
+`ml/eval/assortment_eval.py` uses the first dataset it finds (Instacart, then Online Retail II, then the demo data), or the one given with `--dataset instacart|online_retail_ii|demo`.
 
-1. Download "Online Retail II" from the UCI Machine Learning Repository (free).
-2. Put `online_retail_II.xlsx` (or a CSV export) in `ml/data/online_retail/`.
-3. Run `python ml/eval/assortment_eval.py`. Cancelled invoices (starting with C) are left out.
+- Instacart: needs `order_products__prior.csv`. Run `python ml/eval/assortment_eval.py --dataset instacart --max-bills 200000 --min-support 0.001`. On a PC with little memory, use a smaller `--max-bills`.
+- Online Retail II: needs `online_retail_II.xlsx` (both sheets are read) or a CSV export. Run `python ml/eval/assortment_eval.py --dataset online_retail_ii`. Cancelled invoices (starting with C) are left out.
 
 Results go to `assortment_app/docs/results.md` and the `model_runs` table.
 
@@ -40,7 +43,7 @@ Results go to `assortment_app/docs/results.md` and the `model_runs` table.
 
 `ml/eval/pricing_eval.py` uses dunnhumby The Complete Journey when it is there, otherwise the demo data (`ml/data/demo/sales.csv`, `products.csv` and `summary.json`). It prints which one it used.
 
-1. Download "The Complete Journey" from the dunnhumby source files page (free, sign-up needed; also on Kaggle as "dunnhumby - The Complete Journey").
+1. Download "The Complete Journey" from https://www.dunnhumby.com/source-files/ (free, short form first).
 2. Unzip and put `transaction_data.csv` and `product.csv` in `ml/data/dunnhumby/`.
 3. Run from the repo root:
 
@@ -58,7 +61,7 @@ Results go to `pricing_app/docs/results.md` and the `model_runs` table (app `pri
 
 `ml/eval/stock_eval.py` uses M5 when `ml/data/m5/calendar.csv` is there, otherwise the demo data (`ml/data/demo/sales.csv` and `products.csv`). It prints which one it used.
 
-1. Sign in at kaggle.com (free) and open the competition "M5 Forecasting - Accuracy" (Walmart daily sales). Accept the rules and download the data (about 450 MB unpacked).
+1. Sign in at kaggle.com (free), open https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, accept the rules (Late Submission) and download the data (about 450 MB unpacked).
 2. Unzip and put `sales_train_evaluation.csv` (or `sales_train_validation.csv`), `calendar.csv` and `sell_prices.csv` in `ml/data/m5/`.
 3. Run from the repo root:
 
