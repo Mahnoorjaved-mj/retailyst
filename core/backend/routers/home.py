@@ -19,6 +19,11 @@ from core.backend.deps import ActiveStore, CurrentUser, DbSession
 
 router = APIRouter(prefix="/home", tags=["home"])
 log = logging.getLogger("retailyst.home")
+STOCK_LIST_CAP = 200  # the Stock tools return at most 200 rows
+
+
+def _count(rows: list, cap: int) -> str:
+    return f"{cap}+" if len(rows) >= cap else str(len(rows))
 
 
 def _money(value) -> float:
@@ -79,11 +84,11 @@ def _actions(db, user, branch_id) -> list[dict]:
         return tools
 
     add(
-        lambda: stock_tools().reorder_list(db, user, branch_id, limit=50),
+        lambda: stock_tools().reorder_list(db, user, branch_id, limit=STOCK_LIST_CAP),
         lambda rows: {
             "app": "stock",
             "kind": "reorder",
-            "title": f"{len(rows)} items to reorder",
+            "title": f"{_count(rows, STOCK_LIST_CAP)} items to reorder",
             "detail": ", ".join(r["product"] for r in rows[:3] if r["product"]),
             "count": len(rows),
             "link": "/stock/reorder",
@@ -112,7 +117,7 @@ def _actions(db, user, branch_id) -> list[dict]:
         },
     )
     add(
-        lambda: pricing_tools().price_suggestions(db, user, limit=100),
+        lambda: pricing_tools().price_suggestions(db, user, limit=10_000),
         lambda rows: {
             "app": "pricing",
             "kind": "price_suggestions",
