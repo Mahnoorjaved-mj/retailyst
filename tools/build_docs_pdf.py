@@ -109,7 +109,20 @@ def collections() -> dict[str, tuple[str, list[Path]]]:
         if path.exists():
             integration.append(path)
     reports = sorted((ROOT / "docs" / "reports").glob("*.md"))
+    fyp1 = [
+        md(f"docs/fyp1/{name}.md")
+        for name in [
+            "summary",
+            "implementation",
+            "results",
+            "testing",
+            "screenshots",
+            "demo-script",
+            "fyp2-plan",
+        ]
+    ]
     return {
+        "Retailyst-FYP1-Report.pdf": ("FYP-1 report material", fyp1),
         "Retailyst-Project.pdf": ("Project documentation", project),
         "Retailyst-Core-Platform.pdf": ("Core platform", app_files("core")),
         "Retailyst-Assortment.pdf": ("Assortment app", app_files("assortment_app")),
