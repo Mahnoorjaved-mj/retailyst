@@ -4,7 +4,7 @@ Purpose: what is done, what is next, and open questions. Update it at the end of
 
 ## Current phase
 
-**Phase 6 – FYP-1 readiness**: in progress (security fixes, demo script and report material done; screenshots and the final clean run left).
+**FYP-1 ready (7 Dec 2026).** Phase 6 – FYP-1 readiness: done. All FYP-1 phases finished early; the only open item is the AI Assistant evaluation, which needs a free API key (question 14).
 
 Phase 5 – Pricing, AI Assistant and home page: done on 7 Dec 2026 (early). Phase 4 – Stock: done on 7 Dec 2026 (early). Phase 3 – POS webhook and Assortment: done on 7 Dec 2026. Phases 1 and 2: done on 6 Dec 2026.
 
@@ -16,8 +16,8 @@ Phase 5 – Pricing, AI Assistant and home page: done on 7 Dec 2026 (early). Pha
 - [x] 6.2 Demo store resets cleanly (`setup_demo.py` deletes the old store with a database cascade)
 - [x] 6.3 Security: refresh token rotation and reuse detection, real logout, login rate limit, upload **Retry** after a restart, route access test (ADR 0018)
 - [x] 6.5 Report material: [docs/fyp1/](docs/fyp1/) (summary, implementation, results, testing, FYP-2 plan)
-- [ ] 6.4 Screenshots
-- [ ] 6.6 Final clean run of `setup_demo.py` and the full test suite on Neon
+- [x] 6.4 Screenshots: `tools/screenshots.py`, 17 screens in `docs/screenshots/`
+- [x] 6.6 Final clean run: `setup_demo.py` in 4.4 minutes on Neon; full backend suite 257 passed; CI green. Report: [docs/reports/phase-6.md](docs/reports/phase-6.md)
 
 ## Phase 5 checklist
 
@@ -46,7 +46,7 @@ Report: [docs/reports/phase-4.md](docs/reports/phase-4.md).
 |------|--------|
 | Uploads | products 300; sales 167,174 rows → 167,162 loaded, 12 rejected (94 s); stock 900 rows |
 | Assortment | 49,019 bills, 47 rules (16 s) |
-| Stock | 900 product-branch series, WAPE 51.3%; 21 items to reorder, 20 running out soon, 54 dead stock. 140 s when the PC is free (the first run took 45 minutes while the full test suite ran at the same time) |
+| Stock | 900 product-branch series, WAPE 51.3%; 21 items to reorder, 20 running out soon, 54 dead stock. 135 s. Right after the 167,162-row upload PostgreSQL had no fresh table statistics yet, so the first Stock query (reading the series) used a bad plan and the run took 47 minutes. Fixed: the Data Hub now runs `ANALYZE` after uploads of 10,000+ rows |
 | Pricing | 273 products, 201 suggestions (9 s) |
 | Evaluations | Stock: LightGBM WAPE 19.1% lower than seasonal naive (target 10%). Pricing: 0 rule violations in 10,323 suggestions; change error 5.09 points vs 15.30 for "no change". AI Assistant: not run (no key) |
 
@@ -188,7 +188,7 @@ Uploaded through the API on a local PostgreSQL 16 (seed 42, sales 7 Sep – 5 De
 
 ## Next
 
-Phase 6: screenshots, the final clean demo run and the full test suite on Neon. Then FYP-1 is ready.
+FYP-1 is ready. Before the evaluation: add a free Gemini or Groq key and run `python ml/eval/assistant_eval.py` (question 14). Then FYP-2 ([docs/fyp1/fyp2-plan.md](docs/fyp1/fyp2-plan.md)).
 
 ## Open questions
 

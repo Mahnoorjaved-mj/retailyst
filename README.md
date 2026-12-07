@@ -420,7 +420,7 @@ Readable PDFs built from the Markdown docs (`python tools/build_docs_pdf.py`, up
 | 3 – Assortment + webhook | 28 Dec 2026 – 10 Jan 2027 | Assortment app (FP-Growth), POS webhook with HMAC, POS simulator, scheduled reruns | Done |
 | 4 – Stock | 11–24 Jan 2027 | Demand forecast, reorder list, stock-out alerts, dead stock | Done |
 | 5 – Pricing + AI Assistant basic | 25–31 Jan 2027 | Margin view, cost alerts, price sensitivity, basic assistant with tool calling | Done |
-| FYP-1 report and evaluation | 1–12 Feb 2027 | Report, metrics for each app, demo | In progress |
+| FYP-1 report and evaluation | 1–12 Feb 2027 | Report, metrics for each app, demo | Done |
 
 ### FYP-2 (Feb–Jul 2027)
 

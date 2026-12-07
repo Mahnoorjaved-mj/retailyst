@@ -4,18 +4,21 @@ Purpose: Record what was added or changed in each phase of Retailyst.
 
 Add a new entry at the top at the end of each phase.
 
-## Phase 6 – FYP-1 readiness (in progress, 7 Dec 2026)
+## Phase 6 – FYP-1 readiness (finished early on 7 Dec 2026)
 
 ### Added
 
 - Refresh tokens stored as SHA-256 in `refresh_tokens`, rotated on every use, reuse detection, real logout; login rate limit in `login_attempts` (5 per email, 30 per IP in 15 minutes); upload files kept in `upload_files` for **Retry** after a restart; stuck uploads and webhook events marked failed at startup (ADR 0018, migration 0011).
 - Route access test: every API route needs a login unless it is on the public list.
-- FYP-1 demo script and report material in `docs/fyp1/`.
+- FYP-1 demo script and report material in `docs/fyp1/`, also as `docs/pdf/Retailyst-FYP1-Report.pdf`.
+- `tools/screenshots.py` and 17 screenshots in `docs/screenshots/`.
 
 ### Fixed
 
 - `setup_demo.py` resets the demo store with a database cascade delete.
 - Branch comparison rows are sorted by branch code.
+- Uploads of 10,000+ rows refresh the table statistics (`ANALYZE`): the first Stock run after the demo upload went from 47 minutes to 135 s.
+- The home page counts every price suggestion (it stopped at 100).
 
 ## Phase 5 – Pricing, AI Assistant and home page (finished early on 7 Dec 2026)
 
