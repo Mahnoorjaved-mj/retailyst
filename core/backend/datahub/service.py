@@ -4,7 +4,7 @@ import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, exists, func, insert, select, update
+from sqlalchemy import delete, exists, func, insert, select, text, update
 from sqlalchemy.orm import Session
 
 from core.backend.access import store_app_switches, user_branch_ids
@@ -34,6 +34,13 @@ from core.backend.models import Branch, Store, User
 log = logging.getLogger("retailyst.datahub")
 
 RESTARTED = "The server restarted while this file was processing. Click Retry."
+# Uploads with at least this many loaded rows refresh the table statistics (ANALYZE).
+ANALYZE_AFTER_ROWS = 10_000
+ANALYZE_TABLES = {
+    "sales": "bills, bill_lines",
+    "products": "products, cost_history",
+    "stock": "stock_levels",
+}
 
 
 def build_context(db: Session, store: Store, user: User) -> Context:
@@ -111,6 +118,11 @@ def run_upload(db: Session, upload: Upload, content: bytes) -> None:
     if upload.kind == "sales" and loaded:
         mark_stale(db, upload.store_id, reason="upload")
     db.flush()
+    if loaded >= ANALYZE_AFTER_ROWS:
+        # Fresh table statistics, so the first app run after a big upload gets a good query
+        # plan. PostgreSQL's own auto-analyze can come too late: once a Stock run read its
+        # series on old statistics and took 47 minutes instead of 2.
+        db.execute(text(f"ANALYZE {ANALYZE_TABLES[upload.kind]}"))
     if upload.kind in ("sales", "products", "stock"):
         find_matches(db, upload.store_id)
 

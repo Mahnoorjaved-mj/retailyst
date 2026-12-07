@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import event
+
 from core.backend.app_state import mark_fresh, mark_stale
 from core.backend.models import Role, StoreAppState
 from tests.helpers import login_headers
@@ -52,3 +54,34 @@ def test_mark_stale_keeps_the_first_stale_time(db, store):
     state = db.get(StoreAppState, (store.id, "assortment"))
     db.refresh(state)
     assert state.stale_since == first and state.stale_reason == "webhook"
+
+
+def test_big_upload_refreshes_table_statistics(
+    client, db, store, make_branch, make_user, monkeypatch
+):
+    from core.backend.database import engine
+    from core.backend.datahub import service
+
+    monkeypatch.setattr(service, "ANALYZE_AFTER_ROWS", 1)  # every upload counts as big
+    make_branch(store, "BR01")
+    make_user("owner@example.com", Role.STORE_ADMIN, store)
+    headers = login_headers(client, "owner@example.com")
+    statements = []
+
+    def record(conn, cursor, statement, *args):
+        statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        reply = client.post(
+            "/api/v1/data/uploads",
+            data={"kind": "sales"},
+            files={"file": ("s.csv", SALES)},
+            headers=headers,
+        )
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+
+    upload = client.get(f"/api/v1/data/uploads/{reply.json()['id']}", headers=headers).json()
+    assert upload["status"] == "done" and upload["rows_ok"] == 1
+    assert "ANALYZE bills, bill_lines" in statements
