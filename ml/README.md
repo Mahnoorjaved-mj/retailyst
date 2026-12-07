@@ -34,7 +34,7 @@ python ml/eval/check_datasets.py
 
 `ml/eval/assortment_eval.py` uses the first dataset it finds (Instacart, then Online Retail II, then the demo data), or the one given with `--dataset instacart|online_retail_ii|demo`.
 
-- Instacart: needs `order_products__prior.csv`. Run `python ml/eval/assortment_eval.py --dataset instacart --max-bills 200000 --min-support 0.001`. On a PC with little memory, use a smaller `--max-bills`.
+- Instacart: needs `order_products__prior.csv`. Run `python ml/eval/assortment_eval.py --dataset instacart --min-support 0.001`. On a PC with little memory, use a smaller `--max-bills`.
 - Online Retail II: needs `online_retail_II.xlsx` (both sheets are read) or a CSV export. Run `python ml/eval/assortment_eval.py --dataset online_retail_ii`. Cancelled invoices (starting with C) are left out.
 
 Results go to `assortment_app/docs/results.md` and the `model_runs` table.

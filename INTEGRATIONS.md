@@ -10,7 +10,7 @@ Do these in order on a new PC. Status = the team's status on 7 Dec 2026.
 
 | # | Step | Status | Time | Section |
 |---|------|--------|------|---------|
-| 1 | Install the tools: Git, Python 3.12, Node.js LTS, VS Code | ☑ | 30–60 min | [docs/setup.md](docs/setup.md#prerequisites) |
+| 1 | Install the tools: Git, Python 3.12, Node.js LTS, VS Code | ☑ | 30–60 min | [Setup guide](docs/setup.md#prerequisites) |
 | 2 | Neon database (main database + test database) | ☑ | 10 min | [Neon PostgreSQL](#neon-postgresql) |
 | 3 | Copy `.env.example` to `.env` and fill it in | ☑ | 10 min | [The .env file](#the-env-file) |
 | 4 | Install packages, run migrations, start backend and frontend | ☑ | 15 min | [Install and run](#install-and-run) |
@@ -18,9 +18,9 @@ Do these in order on a new PC. Status = the team's status on 7 Dec 2026.
 | 6 | Groq API key (backup AI) | ☐ | 5 min | [Groq](#groq) |
 | 7 | Email (optional for FYP-1) | ☐ (optional) | 10 min | [Email](#email-gmail-smtp-or-mailtrap) |
 | 8 | Download the datasets | ☐ | 30–60 min (about 1.5 GB) | [Datasets](#datasets) |
-| 9 | Build the demo store: `python tools/setup_demo.py` | ☑ | 5 min | [Demo store](#demo-store) |
+| 9 | Build the demo store (`setup_demo.py`) | ☑ | 5 min | [Demo store](#demo-store) |
 | 10 | Run the evaluations (Assortment, Stock, Pricing, AI Assistant) | Demo data ☑, public datasets ☐, AI Assistant ☐ | 1–60 min each | [Evaluations](#evaluations) |
-| 11 | Before the demo: the checklist in the demo script | ☐ | 15 min | [docs/fyp1/demo-script.md](docs/fyp1/demo-script.md#before-the-demo-15-minutes-before) |
+| 11 | Before the demo: the checklist in the demo script | ☐ | 15 min | [Demo script](docs/fyp1/demo-script.md#before-the-demo-15-minutes-before) |
 
 Tick a box (☑) in your copy when the step works on your PC.
 
@@ -310,10 +310,10 @@ Gmail: a daily sending limit (about 500 emails a day for a normal account). Mail
 
 | Dataset | Used by | Size | Download | Put files in |
 |---------|---------|------|----------|--------------|
-| Instacart Market Basket Analysis (about 3 million orders) | Assortment | about 200 MB zip, 700 MB unzipped | https://www.kaggle.com/competitions/instacart-market-basket-analysis/data (see the note below) | `ml/data/instacart/` |
-| M5 Forecasting – Accuracy (Walmart, 3,049 products in 10 stores, 1,941 days) | Stock | about 450 MB unzipped | https://www.kaggle.com/competitions/m5-forecasting-accuracy/data | `ml/data/m5/` |
-| UCI Online Retail II (about 1 million bill lines, 2009–2011) | Assortment (second test) | about 45 MB | https://archive.ics.uci.edu/dataset/502/online+retail+ii | `ml/data/online_retail_ii/` |
-| dunnhumby – The Complete Journey (2,500 households, 2 years, prices and promotions) | Pricing | zip, size shown on the download page | https://www.dunnhumby.com/source-files/ | `ml/data/dunnhumby/` |
+| Instacart Market Basket Analysis (about 3 million orders) | Assortment | about 200 MB zip, 700 MB unzipped | [Kaggle](https://www.kaggle.com/competitions/instacart-market-basket-analysis/data) (see the note below) | `ml/data/instacart/` |
+| M5 Forecasting – Accuracy (Walmart, 3,049 products in 10 stores, 1,941 days) | Stock | about 450 MB unzipped | [Kaggle](https://www.kaggle.com/competitions/m5-forecasting-accuracy/data) | `ml/data/m5/` |
+| UCI Online Retail II (about 1 million bill lines, 2009–2011) | Assortment (second test) | about 45 MB | [UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii) | `ml/data/online_retail_ii/` |
+| dunnhumby – The Complete Journey (2,500 households, 2 years, prices and promotions) | Pricing | zip, size shown on the download page | [dunnhumby](https://www.dunnhumby.com/source-files/) | `ml/data/dunnhumby/` |
 
 **Never commit dataset files.** `ml/data/` is git-ignored (only its README is in Git).
 
@@ -343,6 +343,7 @@ kaggle datasets download -d psparks/instacart-market-basket-analysis -p ml/data/
 ### Instacart Market Basket Analysis
 
 - **What it is:** 3 million+ grocery orders from 200,000+ Instacart users, about 50,000 products.
+- **Download:** https://www.kaggle.com/competitions/instacart-market-basket-analysis/data (community copy: https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis)
 - **Licence / terms:** released by Instacart for non-commercial research; Kaggle's rules apply to the download.
 - **Files to download:** the whole zip. The evaluation needs `order_products__prior.csv` and `products.csv`.
 - **Steps:** download, then unzip into `ml/data/instacart/`. Some copies have one zip per file inside: unzip those too.
@@ -355,6 +356,7 @@ Get-ChildItem ml\data\instacart\*.zip | ForEach-Object { Expand-Archive $_.FullN
 ### M5 Forecasting – Accuracy
 
 - **What it is:** daily unit sales of 3,049 Walmart products in 10 stores (3 US states) over 1,941 days, with prices and a calendar.
+- **Download:** https://www.kaggle.com/competitions/m5-forecasting-accuracy/data
 - **Licence / terms:** Kaggle competition rules (accept them first; research use).
 - **Files to download:** `sales_train_evaluation.csv` (or `sales_train_validation.csv`), `calendar.csv`, `sell_prices.csv`. `sample_submission.csv` is not needed.
 
@@ -432,15 +434,27 @@ python tools/setup_demo.py          # resets Al-Noor Mart in DATABASE_URL and ru
 
 Run from the repo root with the venv active. Each script picks the public dataset when it is there, otherwise the demo data, and prints which one it used. Times: team laptop (4 cores, 8 GB), 7 Dec 2026.
 
-| App | Command | Data | Time | Results written to |
-|-----|---------|------|------|--------------------|
-| Assortment | `python ml/eval/assortment_eval.py --dataset instacart --max-bills 200000 --min-support 0.001` | Instacart | Not measured yet (minutes; use a smaller `--max-bills` with little memory) | `assortment_app/docs/results.md`, `model_runs` |
-| Assortment (second test) | `python ml/eval/assortment_eval.py --dataset online_retail_ii` | Online Retail II | Not measured yet | same |
-| Assortment | `python ml/eval/assortment_eval.py --dataset demo` | Demo data | 10 s | same |
-| Stock | `python ml/eval/stock_eval.py --dataset m5 --m5-store CA_1 --m5-category HOBBIES` | M5 (one store, one category, about 560 items) | Not measured yet | `stock_app/docs/results.md`, `model_runs` |
-| Stock | `python ml/eval/stock_eval.py --dataset demo` | Demo data | about 4 minutes (models 0.4 + 142 + 80 s) | same |
-| Pricing | `python ml/eval/pricing_eval.py --max-products 3000` | dunnhumby (or demo) | demo data 14 s; dunnhumby not measured yet | `pricing_app/docs/results.md`, `model_runs` |
-| AI Assistant | `python ml/eval/assistant_eval.py` | 25 questions on the demo store (needs a key and `setup_demo.py` first) | Not measured yet (about 4 s pause between questions for free-tier limits) | `assistant_app/docs/results.md`, `model_runs` |
+| App | Data | Time | Results written to |
+|-----|------|------|--------------------|
+| Assortment | Instacart | Not measured yet (minutes; use a smaller `--max-bills` with little memory) | `assortment_app/docs/results.md`, `model_runs` |
+| Assortment (second test) | Online Retail II | Not measured yet | same |
+| Assortment | Demo data | 10 s | same |
+| Stock | M5 (one store, one category, about 560 items) | Not measured yet | `stock_app/docs/results.md`, `model_runs` |
+| Stock | Demo data | about 4 minutes (models 0.4 + 142 + 80 s) | same |
+| Pricing | dunnhumby (or the demo data) | Demo data 14 s; dunnhumby not measured yet | `pricing_app/docs/results.md`, `model_runs` |
+| AI Assistant | 25 questions on the demo store (needs a key and `setup_demo.py` first) | Not measured yet (4 s pause between questions for free-tier limits) | `assistant_app/docs/results.md`, `model_runs` |
+
+The commands, in the same order:
+
+```powershell
+python ml/eval/assortment_eval.py --dataset instacart --min-support 0.001
+python ml/eval/assortment_eval.py --dataset online_retail_ii
+python ml/eval/assortment_eval.py --dataset demo
+python ml/eval/stock_eval.py --dataset m5 --m5-store CA_1 --m5-category HOBBIES
+python ml/eval/stock_eval.py --dataset demo
+python ml/eval/pricing_eval.py --max-products 3000
+python ml/eval/assistant_eval.py
+```
 
 `--no-db` skips saving to the `model_runs` table. Every script rewrites its app's `results.md`.
 

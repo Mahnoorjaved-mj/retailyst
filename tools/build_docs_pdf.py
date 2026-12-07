@@ -170,6 +170,22 @@ def links_to_text(body: str, source: Path) -> str:
     return re.sub(r'<a href="([^"]*)"[^>]*>(.*?)</a>', replace, body, flags=re.S)
 
 
+LONG_TOKEN = 16  # characters: longer words (paths, env vars, links) do not fit a table column
+
+
+def mark_long_cells(body: str) -> str:
+    """Give table cells with a long unbroken word the class "long", so only those cells may
+    break inside words. Other cells keep normal word wrapping."""
+
+    def replace(match: re.Match) -> str:
+        text = html.unescape(re.sub(r"<[^>]+>", " ", match.group(2)))
+        if any(len(word) > LONG_TOKEN for word in text.split()):
+            return f'<td class="long">{match.group(2)}</td>'
+        return match.group(0)
+
+    return re.sub(r"<td(\s[^>]*)?>(.*?)</td>", replace, body, flags=re.S)
+
+
 def embed_images(body: str, source: Path) -> str:
     """Local images are embedded. Remote images (for example status badges) become their alt
     text, so the build never needs the internet."""
@@ -196,6 +212,7 @@ def section_html(path: Path) -> str:
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
     body = links_to_text(body, path)
     body = body.replace("<table>", '<table repeat="1">')  # repeat the header row on new pages
+    body = mark_long_cells(body)
     body = embed_images(body, path)
     relative = path.relative_to(ROOT).as_posix()
     first = re.search(r"<h1>(.*?)</h1>", body, flags=re.S)
@@ -228,6 +245,7 @@ p, li { margin: 3pt 0; }
 table { width: 100%; margin: 6pt 0; }
 th { background-color: #e6f2f1; font-weight: bold; text-align: left; }
 th, td { border: 0.6pt solid #9aa5b1; padding: 3pt 4pt; vertical-align: top; font-size: 9pt; }
+td.long { -pdf-word-wrap: CJK; }  /* a cell with a long name or link may break inside words */
 code { font-family: Courier; font-size: 9pt; background-color: #f1f5f9; }
 pre { font-family: Courier; font-size: 8.5pt; background-color: #f1f5f9; padding: 6pt;
       border: 0.5pt solid #d6dde4; }
