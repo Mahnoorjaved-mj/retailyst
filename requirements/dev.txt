@@ -7,3 +7,5 @@ ruff==0.17.6
 # Build the docs as PDFs (tools/build_docs_pdf.py)
 Markdown==3.11.4
 xhtml2pdf==0.2.29
+# Screenshots of the main screens (tools/screenshots.py), uses the installed Chrome
+playwright==1.64.1

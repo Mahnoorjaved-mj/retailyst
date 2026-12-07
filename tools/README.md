@@ -6,6 +6,9 @@ Purpose: helper scripts for development and testing that are not part of the app
 |---|---|---|
 | `pos_simulator.py` | Phase 3 | Sends signed fake POS sales to the webhook so we can test without a real shop |
 | `make_demo_data.py` | Phase 2 | Creates a demo store (3 branches, ~300 products, 6 months of sales) as CSV files in `ml/data/demo/` |
+| `setup_demo.py` | Phase 3 | Resets the demo store "Al-Noor Mart", uploads the demo files, runs every app and prints the logins |
+| `screenshots.py` | Phase 6 | Saves the main screens to `docs/screenshots/` with Playwright and the installed Chrome (both servers must be running) |
+| `build_docs_pdf.py` | Phase 3 | Builds the PDFs in `docs/pdf/` from the Markdown docs (`--check` tells if they are out of date) |
 
 ## How to run
 
